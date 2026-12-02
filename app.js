@@ -90,35 +90,6 @@ const LS_LIST = "cineverse_watchlist";
 const LS_PROGRESS = "cineverse_progress";
 
 const PLAYER_SOURCES = {
-  // CineSrc streams up to 4K and rotates its own multi-server fallbacks
-  // inside the player. It posts `cinesrc:*` postMessage progress events
-  // (parsed in the window message listener below), so real resume points and
-  // auto-advance work on it. `t=` jumps straight to the resume spot
-  // (continueprompt=false skips its Continue/Restart dialog) and `color`
-  // matches the MTFlix accent. It's the default source; every other source
-  // stays available in the dropdown as a fallback.
-  cinesrc: {
-    label: "CineSrc 4K",
-    movie: "https://cinesrc.st/embed/movie/{id}",
-    tv: "https://cinesrc.st/embed/tv/{id}?s={season}&e={episode}",
-    supportsEvents: true,
-    // CineSrc auto-advances to the next episode inside its own player
-    // (autonext), so MTFlix must not run its own silent auto-advance on top
-    // of it -- the two would race. The manual "Next Episode" button still
-    // appears for it.
-    hasInternalAutoNext: true,
-    buildParams(type, resumeSeconds) {
-      // Left on CineSrc's own first server (Nebula). Forcing its "Wave" server
-      // (lastserver=wave&prioritize=true) was tried in October 2026 and
-      // dropped: only Wave's 2160p file loads reliably, and switching it to
-      // 1080p/720p stalls and falls back to 2160p. Nebula is one adaptive
-      // stream, so its quality menu works.
-      const params = new URLSearchParams({ color: "#e50914", continueprompt: "false", autoplay: "true" });
-      if (type === "tv" && activeProfile()?.autoplay === false) params.set("autonext", "false");
-      if (resumeSeconds > 30) params.set("t", String(Math.floor(resumeSeconds)));
-      return params;
-    },
-  },
   // MultiEmbed cycles through several of its own backends, so if one is
   // down reloading usually lands on a different one. `tmdb=1` is REQUIRED
   // for numeric ids: without it the id is looked up as an IMDB id and the
@@ -197,13 +168,12 @@ const PLAYER_SOURCES = {
   },
 };
 
-const DEFAULT_PLAYER_SOURCE = "cinesrc";
-// CineSrc is the default again (the added HD sources were removed at the
-// owner's request). A manual server switch only applies to the movie or
-// episode you're currently watching -- kept in memory (not localStorage)
-// and reset to the default whenever the player modal closes, so reopening
-// a title (or a new one) always starts back on CineSrc instead of
-// remembering an old pick.
+const DEFAULT_PLAYER_SOURCE = "vidsrc";
+// VidSrc is the default now (CineSrc 4K was removed at the owner's request).
+// A manual server switch only applies to the movie or episode you're
+// currently watching -- kept in memory (not localStorage) and reset to the
+// default whenever the player modal closes, so reopening a title (or a new
+// one) always starts back on VidSrc instead of remembering an old pick.
 let playerSourceIdMem = null;
 let playerSubServerMem = {};
 
@@ -3076,8 +3046,8 @@ function buildPlayerUrl(type, id, season, episode, resumeSeconds) {
       : source.movie.replace("{id}", id);
   const params = source.buildParams(type, resumeSeconds || 0);
   const qs = params.toString();
-  // Sources whose own template already carries query params (e.g. CineSrc's
-  // `?s=&e=` for episodes) must get `&`, not a second `?`.
+  // Sources whose own template already carries query params must get `&`,
+  // not a second `?`.
   return qs ? `${base}${base.includes("?") ? "&" : "?"}${qs}` : base;
 }
 
@@ -6123,8 +6093,9 @@ function applyPlaybackUpdate({ id, mediaType, season, episode, currentTime, dura
       // get auto-advance armed -- estimated ticks keep the prompt visible but
       // never silently jump on their own.
       const source = PLAYER_SOURCES[getPlayerSourceId()];
-      // Sources whose own player already auto-advances internally (CineSrc)
-      // get a manual-only button here so the two advance systems never race.
+      // Sources whose own player already auto-advances internally
+      // (`hasInternalAutoNext`) get a manual-only button here so the two
+      // advance systems never race.
       const canAutoAdvance = !estimated && !!source?.supportsEvents && !source?.hasInternalAutoNext;
       if (
         resolvedDuration > 0 &&
@@ -6157,54 +6128,6 @@ window.addEventListener("message", function (event) {
   }
   if (!msg || typeof msg !== "object" || !currentPlayer) return;
   if (!PLAYER_SOURCES[getPlayerSourceId()].supportsEvents) return;
-
-  // CineSrc posts `cinesrc:*` events with the playback position at the top
-  // level ({ type: "cinesrc:timeupdate", currentTime, duration }) -- a
-  // different message shape from PLAYER_EVENT (legacy).
-  if (typeof msg.type === "string" && msg.type.startsWith("cinesrc:")) {
-    // Only trust cinesrc events that actually came from cinesrc.st.
-    if (event.origin !== "https://cinesrc.st") return;
-    const kind = msg.type.slice(8);
-    if (kind === "nextepisode") {
-      // The viewer switched episodes inside the player; keep tracking the
-      // episode it actually moved to so progress lands on the right entry.
-      if (currentPlayer.type === "tv" && msg.season && msg.episode) {
-        currentPlayer.season = Number(msg.season);
-        currentPlayer.episode = Number(msg.episode);
-      }
-      return;
-    }
-    // `ended` carries no currentTime/duration (it's just a type), so handle
-    // it before the numeric checks below.
-    if (kind === "ended") {
-      applyPlaybackUpdate({
-        id: currentPlayer.id,
-        mediaType: currentPlayer.type,
-        season: currentPlayer.season,
-        episode: currentPlayer.episode,
-        finished: true,
-      });
-      return;
-    }
-    if (typeof msg.currentTime !== "number") return;
-    if (kind === "pause") realPlaybackPaused = true;
-    else if (kind === "play" || kind === "timeupdate" || kind === "seeked") realPlaybackPaused = false;
-    applyPlaybackUpdate({
-      id: currentPlayer.id,
-      mediaType: currentPlayer.type,
-      season: currentPlayer.season,
-      episode: currentPlayer.episode,
-      currentTime: msg.currentTime,
-      duration: msg.duration,
-      finished: false,
-    });
-    const chip = document.querySelector("#messageArea");
-    if (chip) {
-      const icons = { play: "▶ ", pause: "⏸ ", ended: "✓ ", seeked: "⏩ ", timeupdate: "" };
-      chip.innerText = (icons[kind] ?? "• ") + fmtTime(msg.currentTime) + (msg.duration ? " / " + fmtTime(msg.duration) : "");
-    }
-    return;
-  }
 
   // A source that supports events may send one event per message, with
   // season/episode included directly.
