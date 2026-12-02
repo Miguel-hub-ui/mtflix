@@ -90,6 +90,38 @@ const LS_LIST = "cineverse_watchlist";
 const LS_PROGRESS = "cineverse_progress";
 
 const PLAYER_SOURCES = {
+  // VidSrc is the primary source, so it comes first in the switcher list.
+  vidsrc: {
+    label: "VidSrc",
+    // VidSrc's own player hides its server picker (Pro Multi / Cinesrc / 4K)
+    // inside the iframe where we can't reach it, so those names are recreated
+    // here as a nested SERVER picker, each wired to a different live
+    // VidSrc-family mirror so switching actually changes the stream.
+    servers: [
+      {
+        id: "pro-multi",
+        label: "Pro Multi",
+        movie: "https://v2.vidsrc.me/embed/movie/{id}",
+        tv: "https://v2.vidsrc.me/embed/tv/{id}/{season}/{episode}",
+      },
+      {
+        id: "cinesrc",
+        label: "Cinesrc",
+        movie: "https://vidsrc.su/embed/movie/{id}",
+        tv: "https://vidsrc.su/embed/tv/{id}/{season}/{episode}",
+      },
+      {
+        id: "4k",
+        label: "4K",
+        movie: "https://vidsrc.to/embed/movie/{id}",
+        tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}",
+      },
+    ],
+    supportsEvents: false,
+    buildParams() {
+      return new URLSearchParams();
+    },
+  },
   // MultiEmbed cycles through several of its own backends, so if one is
   // down reloading usually lands on a different one. `tmdb=1` is REQUIRED
   // for numeric ids: without it the id is looked up as an IMDB id and the
@@ -131,37 +163,6 @@ const PLAYER_SOURCES = {
     buildUrl() {
       return currentPlayer?.qissa?.dubUrl || null;
     },
-    buildParams() {
-      return new URLSearchParams();
-    },
-  },
-  vidsrc: {
-    label: "VidSrc",
-    // VidSrc's own player hides its server picker (Pro Multi / Cinesrc / 4K)
-    // inside the iframe where we can't reach it, so those names are recreated
-    // here as a nested SERVER picker, each wired to a different live
-    // VidSrc-family mirror so switching actually changes the stream.
-    servers: [
-      {
-        id: "pro-multi",
-        label: "Pro Multi",
-        movie: "https://v2.vidsrc.me/embed/movie/{id}",
-        tv: "https://v2.vidsrc.me/embed/tv/{id}/{season}/{episode}",
-      },
-      {
-        id: "cinesrc",
-        label: "Cinesrc",
-        movie: "https://vidsrc.su/embed/movie/{id}",
-        tv: "https://vidsrc.su/embed/tv/{id}/{season}/{episode}",
-      },
-      {
-        id: "4k",
-        label: "4K",
-        movie: "https://vidsrc.to/embed/movie/{id}",
-        tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}",
-      },
-    ],
-    supportsEvents: false,
     buildParams() {
       return new URLSearchParams();
     },
