@@ -105,11 +105,11 @@ Movies and TV shows stream through an embed player inside the detail modal. The 
 | Source | Default | Quality | Live progress events |
 |--------|---------|---------|------------------------|
 | **VidSrc** | ✓ main (non-Turkish), Cinesrc mirror | Up to 1080p | No — confirmed it sends no postMessages at all |
+| **CineSrc 4K** | | Up to 2160p | Yes — real resume points and auto-advance |
 | **Turkish (Arabic subs)** | ✓ auto for Turkish series it has | Varies (576p seen) | No |
 | **Arabic dubbed** | picked from the "Arabic dubbed" row | Varies (576p seen) | No |
-| MultiEmbed | | Up to 1080p | No |
 
-The **Turkish (Arabic subs)** server appears in the source menu only for Turkish titles (`original_language: tr`); every other title sees only VidSrc and MultiEmbed.
+The **Turkish (Arabic subs)** server appears in the source menu only for Turkish titles (`original_language: tr`); every other title sees only VidSrc and CineSrc 4K.
 
 **Turkish series** (`original_language: tr`) play from the two Arabic servers below when those have them; every other Turkish episode and all Turkish movies start on VidSrc like everything else. VidLink, VidRock, VidZee and a VoE-based "Turkish (Full)" server were each tried as a Turkish server in October 2026 and removed again at the owner's request.
 
@@ -124,11 +124,11 @@ The **Turkish (Arabic subs)** server appears in the source menu only for Turkish
 **Which series the two servers have** comes from `qissa-series.json`, built by `tools/build_qissa_index.py`: it reads the title of every post on the site, groups the subtitled and the dubbed episodes per series and season (the site numbers some seasons separately and runs others straight on) and ties each series to its TMDB id — by TMDB's Arabic name where that matches exactly, else through the `OVERRIDES` table in the script, because the site rarely spells a name the way TMDB does. The index holds the site's names and the post id of every episode (177 Turkish series in October 2026: 165 subtitled, 84 dubbed). The build also asks the site, for every episode, whether a video is behind it: about one post in twenty-five is an empty player (580 of 14,229 in October 2026, most of them dubbed — Bahar's dub has 5 of 181), and those are left out so the app never offers them. A dub with under half its episodes left is offered through **Switch to Arabic** but is not the default voice. Episodes posted after the build are picked up live by the app, so the index only needs rebuilding when the site adds a new series: run `python tools/build_qissa_index.py`, add an `OVERRIDES` line for anything it prints as `unmapped` (`--all` also lists the unmapped subtitled names, most of which are the site's Arabic series), and push. A Turkish series the index doesn't list is still searched for live under its TMDB Arabic name. The site mostly carries series from 2019 on; an older one it doesn't have (Bir Zamanlar Çukurova, for one) plays on VidSrc.
 
 
-The player iframe grants fullscreen to all origins (`allow="fullscreen *"`): MultiEmbed's and VidSrc's videos play through nested cross-origin iframes inside their embeds, and a bare `allow="fullscreen"` (which also overrides `allowfullscreen`) silently denies those nested frames — their own fullscreen buttons did nothing. The wildcard delegates the permission down the whole frame tree, so their native buttons work.
+The player iframe grants fullscreen to all origins (`allow="fullscreen *"`): VidSrc's and CineSrc's videos play through nested cross-origin iframes inside their embeds, and a bare `allow="fullscreen"` (which also overrides `allowfullscreen`) silently denies those nested frames — their own fullscreen buttons did nothing. The wildcard delegates the permission down the whole frame tree, so their native buttons work.
 
 None of the current sources report live progress events, so resume points and Continue Watching accuracy come from the elapsed-time heartbeat below.
 
-2Embed was removed in September 2026 (redundant with the other VidSrc-family sources). Videasy, VidZee, VidSrc Pro and VidFast were added in September 2026 as HD experiments and removed the same month at the owner's request. Vidking was removed in September 2026 — the provider was reported to be shutting down. VidLink was removed then as well. CineSrc 4K was removed in December 2026 at the owner's request, making VidSrc the default source.
+2Embed was removed in September 2026 (redundant with the other VidSrc-family sources). Videasy, VidZee, VidSrc Pro and VidFast were added in September 2026 as HD experiments and removed the same month at the owner's request. Vidking was removed in September 2026 — the provider was reported to be shutting down. VidLink was removed then as well. MultiEmbed was removed in December 2026 at the owner's request. CineSrc 4K was removed in December 2026 at the owner's request and added back to the source menu the same month; VidSrc stays the default source.
 
 VidSrc's own player hides a server picker inside its iframe where it can't be reached, so those are recreated as a **nested SERVER dropdown** that appears on the watch page when VidSrc is the active source. Each name maps to a different live VidSrc-family mirror so switching actually changes the stream: **Cinesrc** → `vidsrc.su` (the default), **4K** → `vidsrc.to`. Switching sources or mirrors is always manual — if one is down, pick another from the dropdown.
 
