@@ -104,7 +104,7 @@ Movies and TV shows stream through an embed player inside the detail modal. The 
 
 | Source | Default | Quality | Live progress events |
 |--------|---------|---------|------------------------|
-| **VidSrc** | ✓ main (non-Turkish) | Up to 1080p | No — confirmed it sends no postMessages at all |
+| **VidSrc** | ✓ main (non-Turkish), Cinesrc mirror | Up to 1080p | No — confirmed it sends no postMessages at all |
 | **Turkish (Arabic subs)** | ✓ auto for Turkish series it has | Varies (576p seen) | No |
 | **Arabic dubbed** | picked from the "Arabic dubbed" row | Varies (576p seen) | No |
 | MultiEmbed | | Up to 1080p | No |
@@ -130,7 +130,7 @@ None of the current sources report live progress events, so resume points and Co
 
 2Embed was removed in September 2026 (redundant with the other VidSrc-family sources). Videasy, VidZee, VidSrc Pro and VidFast were added in September 2026 as HD experiments and removed the same month at the owner's request. Vidking was removed in September 2026 — the provider was reported to be shutting down. VidLink was removed then as well. CineSrc 4K was removed in December 2026 at the owner's request, making VidSrc the default source.
 
-VidSrc's own player hides a server picker (Pro Multi / Cinesrc / 4K) inside its iframe where it can't be reached, so those are recreated as a **nested SERVER dropdown** that appears on the watch page when VidSrc is the active source. Each name maps to a different live VidSrc-family mirror so switching actually changes the stream: **Pro Multi** → `v2.vidsrc.me`, **Cinesrc** → `vidsrc.su`, **4K** → `vidsrc.to`. Switching sources or mirrors is always manual — if one is down, pick another from the dropdown.
+VidSrc's own player hides a server picker inside its iframe where it can't be reached, so those are recreated as a **nested SERVER dropdown** that appears on the watch page when VidSrc is the active source. Each name maps to a different live VidSrc-family mirror so switching actually changes the stream: **Cinesrc** → `vidsrc.su` (the default), **4K** → `vidsrc.to`. Switching sources or mirrors is always manual — if one is down, pick another from the dropdown.
 
 A manual server switch only applies to the title you're currently watching and is kept in memory, not `localStorage`: closing the player (or opening a different title) always starts back on the default (VidSrc). To add another provider, add an entry to `PLAYER_SOURCES` with `movie`/`tv` URL templates (`{id}`/`{season}`/`{episode}` placeholders) and a `buildParams()` function for any query params it needs.
 

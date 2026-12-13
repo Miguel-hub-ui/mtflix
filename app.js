@@ -99,12 +99,6 @@ const PLAYER_SOURCES = {
     // VidSrc-family mirror so switching actually changes the stream.
     servers: [
       {
-        id: "pro-multi",
-        label: "Pro Multi",
-        movie: "https://v2.vidsrc.me/embed/movie/{id}",
-        tv: "https://v2.vidsrc.me/embed/tv/{id}/{season}/{episode}",
-      },
-      {
         id: "cinesrc",
         label: "Cinesrc",
         movie: "https://vidsrc.su/embed/movie/{id}",
