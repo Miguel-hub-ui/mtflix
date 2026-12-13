@@ -90,38 +90,12 @@ const LS_LIST = "cineverse_watchlist";
 const LS_PROGRESS = "cineverse_progress";
 
 const PLAYER_SOURCES = {
-  // VidSrc is the primary source, so it comes first in the switcher list.
-  vidsrc: {
-    label: "VidSrc",
-    // VidSrc's own player hides its server picker (Pro Multi / Cinesrc / 4K)
-    // inside the iframe where we can't reach it, so those names are recreated
-    // here as a nested SERVER picker, each wired to a different live
-    // VidSrc-family mirror so switching actually changes the stream.
-    servers: [
-      {
-        id: "cinesrc",
-        label: "Cinesrc",
-        movie: "https://vidsrc.su/embed/movie/{id}",
-        tv: "https://vidsrc.su/embed/tv/{id}/{season}/{episode}",
-      },
-      {
-        id: "4k",
-        label: "4K",
-        movie: "https://vidsrc.to/embed/movie/{id}",
-        tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}",
-      },
-    ],
-    supportsEvents: false,
-    buildParams() {
-      return new URLSearchParams();
-    },
-  },
-  // CineSrc streams up to 4K and rotates its own multi-server fallbacks
-  // inside the player. It posts `cinesrc:*` postMessage progress events
-  // (parsed in the window message listener below), so real resume points and
-  // auto-advance work on it. `t=` jumps straight to the resume spot
-  // (continueprompt=false skips its Continue/Restart dialog) and `color`
-  // matches the MTFlix accent.
+  // CineSrc is the primary source, so it comes first in the switcher list.
+  // It streams up to 4K and rotates its own multi-server fallbacks inside the
+  // player. It posts `cinesrc:*` postMessage progress events (parsed in the
+  // window message listener below), so real resume points and auto-advance
+  // work on it. `t=` jumps straight to the resume spot (continueprompt=false
+  // skips its Continue/Restart dialog) and `color` matches the MTFlix accent.
   cinesrc: {
     label: "CineSrc 4K",
     movie: "https://cinesrc.st/embed/movie/{id}",
@@ -142,6 +116,32 @@ const PLAYER_SOURCES = {
       if (type === "tv" && activeProfile()?.autoplay === false) params.set("autonext", "false");
       if (resumeSeconds > 30) params.set("t", String(Math.floor(resumeSeconds)));
       return params;
+    },
+  },
+  // VidSrc is the fallback source, so it comes second in the switcher list.
+  vidsrc: {
+    label: "VidSrc",
+    // VidSrc's own player hides its server picker (Cinesrc / 4K)
+    // inside the iframe where we can't reach it, so those names are recreated
+    // here as a nested SERVER picker, each wired to a different live
+    // VidSrc-family mirror so switching actually changes the stream.
+    servers: [
+      {
+        id: "cinesrc",
+        label: "Cinesrc",
+        movie: "https://vidsrc.su/embed/movie/{id}",
+        tv: "https://vidsrc.su/embed/tv/{id}/{season}/{episode}",
+      },
+      {
+        id: "4k",
+        label: "4K",
+        movie: "https://vidsrc.to/embed/movie/{id}",
+        tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}",
+      },
+    ],
+    supportsEvents: false,
+    buildParams() {
+      return new URLSearchParams();
     },
   },
   // Turkish SERIES in the original Turkish with Arabic subtitles, from the
@@ -181,12 +181,12 @@ const PLAYER_SOURCES = {
   },
 };
 
-const DEFAULT_PLAYER_SOURCE = "vidsrc";
-// VidSrc is the default now (CineSrc 4K was removed at the owner's request).
-// A manual server switch only applies to the movie or episode you're
+const DEFAULT_PLAYER_SOURCE = "cinesrc";
+// CineSrc 4K is the default (the owner made it the main source in December
+// 2026). A manual server switch only applies to the movie or episode you're
 // currently watching -- kept in memory (not localStorage) and reset to the
 // default whenever the player modal closes, so reopening a title (or a new
-// one) always starts back on VidSrc instead of remembering an old pick.
+// one) always starts back on CineSrc 4K instead of remembering an old pick.
 let playerSourceIdMem = null;
 let playerSubServerMem = {};
 
@@ -3235,7 +3235,7 @@ function injectPlayer(url) {
 }
 
 // Populates the top-bar source dropdown and, when the chosen source bundles
-// multiple backends (VidSrc: Pro Multi / Cinesrc / 4K), the nested "SERVER"
+// multiple backends (VidSrc: Cinesrc / 4K), the nested "SERVER"
 // pill dropdown that picks between them -- like other streaming sites do.
 function setupSourceDropdown() {
   const dropdown = $("#watch-source-dropdown");
