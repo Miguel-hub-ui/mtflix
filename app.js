@@ -144,6 +144,9 @@ const PLAYER_SOURCES = {
   qissa: {
     label: "Turkish (Arabic subs)",
     supportsEvents: false,
+    // Only a Turkish title (original language "tr") is offered this server
+    // in the source menu; every other film or series sees the plain ones.
+    turkishOnly: true,
     buildUrl(type, id, season, episode) {
       const q = currentPlayer?.qissa;
       return q && q.subUrl && q.season === season && q.episode === episode ? q.subUrl : null;
@@ -191,7 +194,10 @@ let currentPlayerLang = null;
 let currentPlayerType = null;
 
 function getPlayerSourceId() {
-  if (playerSourceIdMem && PLAYER_SOURCES[playerSourceIdMem]) return playerSourceIdMem;
+  if (playerSourceIdMem && PLAYER_SOURCES[playerSourceIdMem]) {
+    const picked = PLAYER_SOURCES[playerSourceIdMem];
+    if (!picked.turkishOnly || currentPlayerLang === "tr") return playerSourceIdMem;
+  }
   // A Turkish episode starts on the Arabic-subtitled server when that has
   // it; everything else stays on the default. A manual pick
   // (playerSourceIdMem) always wins.
@@ -3273,7 +3279,7 @@ function setupSourceDropdown() {
       $("#watch-server-dropdown")?.remove();
     }
     menu.innerHTML = Object.entries(PLAYER_SOURCES)
-      .filter(([, src]) => !src.menuHidden)
+      .filter(([, src]) => !src.menuHidden && (!src.turkishOnly || currentPlayerLang === "tr"))
       .map(
         ([id, src]) =>
           `<button type="button" class="watch-source-option${id === activeId ? " active" : ""}" data-source="${id}">${src.label}</button>`
