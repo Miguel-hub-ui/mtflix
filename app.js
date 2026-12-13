@@ -120,7 +120,7 @@ const PLAYER_SOURCES = {
   },
   // VidSrc is the fallback source, so it comes second in the switcher list.
   vidsrc: {
-    label: "VidSrc",
+    label: "VidSrc (1600p)",
     // VidSrc's own player hides its server picker inside the iframe where we
     // can't reach it, so the Cinesrc mirror is recreated here as a nested
     // SERVER picker. `id` stays "cinesrc" so an old saved pick still matches.

@@ -105,7 +105,7 @@ Movies and TV shows stream through an embed player inside the detail modal. The 
 | Source | Default | Quality | Live progress events |
 |--------|---------|---------|------------------------|
 | **CineSrc 4K** | ✓ main (non-Turkish) | Up to 2160p | Yes — real resume points and auto-advance |
-| **VidSrc** | | Up to 1080p | No — confirmed it sends no postMessages at all |
+| **VidSrc (1600p)** | | Up to 1080p | No — confirmed it sends no postMessages at all |
 | **Turkish (Arabic subs)** | ✓ auto for Turkish series it has | Varies (576p seen) | No |
 | **Arabic dubbed** | picked from the "Arabic dubbed" row | Varies (576p seen) | No |
 
