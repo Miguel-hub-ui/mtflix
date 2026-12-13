@@ -121,22 +121,15 @@ const PLAYER_SOURCES = {
   // VidSrc is the fallback source, so it comes second in the switcher list.
   vidsrc: {
     label: "VidSrc",
-    // VidSrc's own player hides its server picker (Cinesrc / 4K)
-    // inside the iframe where we can't reach it, so those names are recreated
-    // here as a nested SERVER picker, each wired to a different live
-    // VidSrc-family mirror so switching actually changes the stream.
+    // VidSrc's own player hides its server picker inside the iframe where we
+    // can't reach it, so the Cinesrc mirror is recreated here as a nested
+    // SERVER picker. `id` stays "cinesrc" so an old saved pick still matches.
     servers: [
       {
         id: "cinesrc",
-        label: "Cinesrc",
+        label: "Cinesrc (1600p)",
         movie: "https://vidsrc.su/embed/movie/{id}",
         tv: "https://vidsrc.su/embed/tv/{id}/{season}/{episode}",
-      },
-      {
-        id: "4k",
-        label: "4K",
-        movie: "https://vidsrc.to/embed/movie/{id}",
-        tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}",
       },
     ],
     supportsEvents: false,
