@@ -3210,3 +3210,16 @@ body.intro-active { overflow: hidden; }
   .hero-dots { padding: 14px 0 4px; gap: 7px; }
   .hero-dot { width: 12px; height: 4px; background: rgba(255, 255, 255, 0.35); }
 }
+
+/* A tapped banner card on a phone looks like a hovered card on a PC: it
+   lifts, glows and shows its play badge. A second tap on it opens the title. */
+.hero-deck-card.is-picked {
+  transform: translateY(-10px) scale(1.035);
+  z-index: 6;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.5);
+}
+.hero-deck-card.is-picked .hero-deck-play {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.hero-deck-card.is-picked .hero-deck-img { transform: scale(1.08); }

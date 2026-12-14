@@ -2918,8 +2918,8 @@ async function buildHero() {
       <div class="hero-track" id="hero-track">
         ${heroGroups
           .map(
-            (group) => `
-          <div class="hero-slide">
+            (group, gi) => `
+          <div class="hero-slide" data-group="${gi}">
             ${heroBackdropHTML(group)}
             ${heroCopyHTML(group[2])}
             <div class="hero-deck">
@@ -2957,8 +2957,26 @@ async function buildHero() {
       setHeroSlide((heroIndex + 1) % heroGroups.length);
       startHeroRotation();
     });
+    // PC: a click opens the title. Phone: the first tap only picks the card
+    // (lifts it, swaps the banner picture and the words underneath, as a mouse
+    // hover does on a PC) and a second tap on that same card opens the title.
+    const touchHero = window.matchMedia("(hover: none)").matches;
+    let pickedCard = null;
     hero.querySelectorAll(".hero-deck-card").forEach((card) => {
-      card.addEventListener("click", () => openDetail(card.dataset.type, card.dataset.id, false));
+      card.addEventListener("click", () => {
+        const open = () => openDetail(card.dataset.type, card.dataset.id, false);
+        if (!touchHero) {
+          open();
+          return;
+        }
+        if (pickedCard === card) {
+          pickedCard = null;
+          open();
+          return;
+        }
+        pickedCard = card;
+        setHeroPick(card.closest(".hero-slide"), Number(card.dataset.slot));
+      });
     });
     // Pointing at a card swaps the banner picture to that card's backdrop;
     // leaving the deck brings the centre card's picture back.
@@ -2972,20 +2990,6 @@ async function buildHero() {
       slide.querySelector(".hero-deck")?.addEventListener("mouseleave", () => showBackdrop(2));
     });
 
-    // The words beside the deck (PC only): "Watch Now" starts the title
-    // straight away, "More Info" opens its details.
-    hero.querySelectorAll(".hero-watch").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        startPlayback(btn.dataset.type, btn.dataset.id);
-      });
-    });
-    hero.querySelectorAll(".hero-more").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openDetail(btn.dataset.type, btn.dataset.id, false);
-      });
-    });
     wireHeroParallax();
   } catch (err) {
     handleFetchError(err);
@@ -3036,6 +3040,12 @@ function heroBackdropHTML(group) {
 // The words on the left of the banner: the centre card of the slide, spelled
 // out. Hidden on phones, where the deck keeps the whole banner.
 function heroCopyHTML(item) {
+  return `<div class="hero-copy">${heroCopyInnerHTML(item)}</div>`;
+}
+
+// The inside of that block, on its own, so a tap on another card of the deck
+// can swap the words without rebuilding the whole slide.
+function heroCopyInnerHTML(item) {
   const meta = [
     item.vote_average ? `<span class="hero-copy-score">★ ${rating(item.vote_average)}</span>` : "",
     year(item.date) ? `<span>${year(item.date)}</span>` : "",
@@ -3044,7 +3054,6 @@ function heroCopyHTML(item) {
     .filter(Boolean)
     .join('<span class="hero-copy-dot">·</span>');
   return `
-    <div class="hero-copy">
       <p class="hero-copy-eyebrow">FEATURED</p>
       <h2 class="hero-copy-title">${escapeHtml(item.title)}</h2>
       ${item.overview ? `<p class="hero-copy-text">${escapeHtml(item.overview)}</p>` : ""}
@@ -3056,8 +3065,46 @@ function heroCopyHTML(item) {
         <button type="button" class="btn btn-ghost hero-more" data-type="${item.media_type}" data-id="${item.id}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>More Info
         </button>
-      </div>
-    </div>`;
+      </div>`;
+}
+
+// Wires the two buttons of a slide's words. Called again after a tap swaps
+// those words for another card's.
+function wireHeroCopy(slide) {
+  slide.querySelectorAll(".hero-watch").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startPlayback(btn.dataset.type, btn.dataset.id);
+    });
+  });
+  slide.querySelectorAll(".hero-more").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDetail(btn.dataset.type, btn.dataset.id, false);
+    });
+  });
+}
+
+// "Pick" a card of a slide: it lifts like a hovered card on a PC, its picture
+// fills the banner and its name and score replace the centre card's. Used by a
+// tap on a phone, where there is no hover, and to put a slide back to its
+// centre card.
+function setHeroPick(slide, slot) {
+  if (!slide) return;
+  const group = heroGroups[Number(slide.dataset.group)];
+  if (!group) return;
+  const realSlot = group[slot] ? slot : 2;
+  slide.querySelectorAll(".hero-deck-card").forEach((card) =>
+    card.classList.toggle("is-picked", Number(card.dataset.slot) === realSlot)
+  );
+  slide.querySelectorAll(".hero-backdrop-img").forEach((layer) =>
+    layer.classList.toggle("active", Number(layer.dataset.index) === realSlot)
+  );
+  const copy = slide.querySelector(".hero-copy");
+  if (copy && group[realSlot]) {
+    copy.innerHTML = heroCopyInnerHTML(group[realSlot]);
+    wireHeroCopy(slide);
+  }
 }
 
 // One card of the poster-deck hero. Slot 2 is the tall center card; slots
@@ -3166,10 +3213,9 @@ function setHeroSlide(i) {
     cards?.forEach((c) => c.classList.remove("hero-deck-enter"));
     void activeSlide?.offsetWidth;
     cards?.forEach((c) => c.classList.add("hero-deck-enter"));
-    // A slide always comes back with its centre card's picture.
-    activeSlide?.querySelectorAll(".hero-backdrop-img").forEach((l) =>
-      l.classList.toggle("active", l.dataset.index === "2")
-    );
+    // A slide always comes back to its centre card: its picture, its name and
+    // no lifted card.
+    if (activeSlide) setHeroPick(activeSlide, 2);
   }
   document.querySelectorAll(".hero-dot").forEach((d, di) =>
     d.classList.toggle("active", di === i)
