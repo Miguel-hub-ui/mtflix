@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="styles.css?v=49" />
 </head>
 <body>
   <script src="offline.js"></script>
@@ -179,6 +179,10 @@
       <a href="#" data-filter="movie" data-i18n="nav_movies">Movies</a>
       <a href="#" data-filter="tv" data-i18n="nav_tv">TV Shows</a>
       <a href="#" data-filter="list" data-i18n="nav_list">My List</a>
+      <!-- Plain link to the download page: no data-filter, so setupNav()
+           leaves its click alone and it just navigates. Always cyan,
+           underlined and bold (.nav-download in styles.css). -->
+      <a href="https://mtflix.site/download.html" class="nav-download" id="nav-download">Download</a>
     </nav>
 
     <button class="nav-burger" id="nav-burger" aria-label="Menu" type="button">
