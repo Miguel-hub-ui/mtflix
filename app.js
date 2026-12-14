@@ -1157,12 +1157,6 @@ const ROWS = [
   { id: "horror", titleKey: "row_horror", path: "/discover/movie", params: { with_genres: 27, sort_by: "popularity.desc" }, icon: "ghost" },
   { id: "comedy", titleKey: "row_comedy", path: "/discover/movie", params: { with_genres: 35, sort_by: "popularity.desc" }, icon: "masks" },
   { id: "animation", titleKey: "row_animation", path: "/discover/movie", params: { with_genres: 16, sort_by: "popularity.desc" }, icon: "clapper" },
-  // Turkish series row: TMDB's discover endpoint filters by original
-  // language, so this surfaces the existing catalog -- same
-  // posters/details/player as every other row, no extra provider needed.
-  // It sets mediaType so normalizeItem tags items "tv" (discover
-  // endpoints don't include media_type in their results).
-  { id: "tr-tv", titleKey: "row_tr_series", path: "/discover/tv", params: { with_original_language: "tr", sort_by: "popularity.desc" }, mediaType: "tv" },
 ];
 
 const $ = (sel) => document.querySelector(sel);
