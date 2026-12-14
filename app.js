@@ -2211,7 +2211,8 @@ function skeletonRow(count = 8) {
 const ROW_ICONS = {
   film: '<svg viewBox="0 0 24 24" fill="none" stroke="url(#icRow)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="icRow" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0ea5c6"/><stop offset="1" stop-color="#8ef4ff"/></linearGradient></defs><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M7 4.5v15M17 4.5v15M2.5 9.5h4.5M2.5 14.5h4.5M17 9.5h4.5M17 14.5h4.5"/></svg>',
   flame:
-    '<svg viewBox="0 0 24 24"><defs><linearGradient id="icFlame" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0" stop-color="#0ea5c6"/><stop offset="1" stop-color="#8ef4ff"/></linearGradient></defs><path fill="url(#icFlame)" d="M12 2s5 4.6 5 9a5 5 0 0 1-10 0c0-1.6.7-3 1.5-4.2 0 1.6.8 2.7 1.8 2.7 1.4 0 1.9-1.6 1.7-3.3C11.6 4.6 12 2 12 2zm0 19a6 6 0 0 1-3.2-11 5.3 5.3 0 0 0 1.7 3.3c1.6 1.2 2.6 1 2.9-.4a6 6 0 0 1 4.2 5.5A6 6 0 0 1 12 21z"/></svg>',
+    // The fire emoji shape (flame with a hollow middle), in the site's teal.
+    '<svg viewBox="0 0 24 24"><defs><linearGradient id="icFlame" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0" stop-color="#0ea5c6"/><stop offset="1" stop-color="#8ef4ff"/></linearGradient></defs><path fill="url(#icFlame)" fill-rule="evenodd" d="M13.1 1.8c.4 2.7 2.6 4.3 4.1 6.4 1.6 2.2 2.5 4.3 2.1 6.6a7.4 7.4 0 0 1-14.6-.9c.2-2.2 1.2-4 2.7-5.6-.4 1.9.5 3.3 1.7 3.6 1.4.3 2.3-1.1 2.1-2.9-.3-2.9 0-5.5 1.9-7.2zM12.9 12.4c1.9 1.4 2.8 2.8 2.8 4.2a2.9 2.9 0 1 1-5.8 0c0-1.4 1-2.9 3-4.2z"/></svg>',
   crown:
     '<svg viewBox="0 0 24 24"><defs><linearGradient id="icCrown" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0ea5c6"/><stop offset="1" stop-color="#8ef4ff"/></linearGradient></defs><path fill="url(#icCrown)" d="M2.6 7.4l4.3 3.1L12 3.6l5.1 6.9 4.3-3.1-1.9 11.1H4.5L2.6 7.4z"/><path fill="url(#icCrown)" d="M4.6 20.4h14.8v1.6H4.6z"/></svg>',
   marvel:
