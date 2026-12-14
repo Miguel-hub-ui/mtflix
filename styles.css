@@ -3163,3 +3163,16 @@ body.intro-active { overflow: hidden; }
     margin-top: 1px;
   }
 }
+
+/* Row icons take the site's own teal, so they read as one family with the
+   logo and the buttons. */
+.row-title .row-icon svg {
+  width: 25px;
+  height: 25px;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.35));
+}
+.row-title .row-icon.is-wide svg {
+  width: 44px;
+  height: 16px;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.35));
+}
