@@ -2900,7 +2900,7 @@ async function buildHero() {
           .map(
             (group) => `
           <div class="hero-slide">
-            ${heroBackdropHTML(group[2])}
+            ${heroBackdropHTML(group)}
             ${heroCopyHTML(group[2])}
             <div class="hero-deck">
               <div class="hero-deck-glow"></div>
@@ -2940,6 +2940,18 @@ async function buildHero() {
     hero.querySelectorAll(".hero-deck-card").forEach((card) => {
       card.addEventListener("click", () => openDetail(card.dataset.type, card.dataset.id, false));
     });
+    // Pointing at a card swaps the banner picture to that card's backdrop;
+    // leaving the deck brings the centre card's picture back.
+    hero.querySelectorAll(".hero-slide").forEach((slide) => {
+      const layers = [...slide.querySelectorAll(".hero-backdrop-img")];
+      const showBackdrop = (slot) =>
+        layers.forEach((l) => l.classList.toggle("active", Number(l.dataset.index) === slot));
+      slide.querySelectorAll(".hero-deck-card").forEach((card) => {
+        card.addEventListener("mouseenter", () => showBackdrop(Number(card.dataset.slot)));
+      });
+      slide.querySelector(".hero-deck")?.addEventListener("mouseleave", () => showBackdrop(2));
+    });
+
     // The words beside the deck (PC only): "Watch Now" starts the title
     // straight away, "More Info" opens its details.
     hero.querySelectorAll(".hero-watch").forEach((btn) => {
@@ -2984,15 +2996,21 @@ function wireHeroParallax() {
   });
 }
 
-// The banner's own picture: the backdrop of the slide's centre card, so the
-// whole top of the page changes with the title shown in the middle. A dark
-// layer over it (styles.css) keeps the words and the cards easy to read.
-function heroBackdropHTML(item) {
-  if (!item.backdrop_path) return "";
-  return `
-    <div class="hero-backdrop" aria-hidden="true">
-      <img src="${img(item.backdrop_path, "w1280")}" alt="" />
-    </div>`;
+// The banner's own picture: one backdrop per card of the slide, stacked.
+// Slot 2 (the centre card) shows; pointing at another card cross-fades to
+// that card's backdrop, so the top of the page follows the title under the
+// pointer. A dark layer over them (styles.css) keeps the words and the cards
+// easy to read.
+function heroBackdropHTML(group) {
+  const layers = group
+    .map((item, i) =>
+      item.backdrop_path
+        ? `<img class="hero-backdrop-img${i === 2 ? " active" : ""}" data-index="${i}" src="${img(item.backdrop_path, "w1280")}" alt=""${i === 2 ? "" : ' loading="lazy"'} />`
+        : ""
+    )
+    .join("");
+  if (!layers) return "";
+  return `<div class="hero-backdrop" aria-hidden="true">${layers}</div>`;
 }
 
 // The words on the left of the banner: the centre card of the slide, spelled
@@ -3128,6 +3146,10 @@ function setHeroSlide(i) {
     cards?.forEach((c) => c.classList.remove("hero-deck-enter"));
     void activeSlide?.offsetWidth;
     cards?.forEach((c) => c.classList.add("hero-deck-enter"));
+    // A slide always comes back with its centre card's picture.
+    activeSlide?.querySelectorAll(".hero-backdrop-img").forEach((l) =>
+      l.classList.toggle("active", l.dataset.index === "2")
+    );
   }
   document.querySelectorAll(".hero-dot").forEach((d, di) =>
     d.classList.toggle("active", di === i)

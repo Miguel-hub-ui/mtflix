@@ -3012,3 +3012,13 @@ body.intro-active { overflow: hidden; }
 }
 /* Cards and words sit on top of that picture. */
 .hero-deck { z-index: 1; }
+
+/* One picture per card of the slide: only the hovered one (or the centre card
+   when nothing is hovered) is shown, fading between them. */
+.hero-backdrop .hero-backdrop-img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.hero-backdrop .hero-backdrop-img.active { opacity: 0.65; }
