@@ -3223,3 +3223,21 @@ body.intro-active { overflow: hidden; }
   transform: translate(-50%, -50%) scale(1);
 }
 .hero-deck-card.is-picked .hero-deck-img { transform: scale(1.08); }
+
+/* Phone screens, a touch smaller all over: the base size drops a little, so
+   the text, buttons and spacing in every screen follow, and the picture cards
+   shrink with it. */
+@media (max-width: 720px) {
+  html { font-size: 15px; }
+  .navbar { padding: 10px 4% 6px; }
+  .hero-slide { padding: 106px 0 0; }
+  .hero-deck { height: 200px; }
+  .hero-copy-title { font-size: 1.3rem; }
+  .hero-copy-meta { font-size: 0.72rem; }
+  .hero-copy-actions .btn { padding: 10px 8px; font-size: 0.8rem; }
+  .row-title { font-size: 0.98rem; }
+  .card, .skeleton-card { width: 128px; }
+  .card-landscape { width: 122px; }
+  .bottom-nav a { font-size: 0.7rem; }
+  .bottom-nav a svg { width: 23px; height: 23px; }
+}
