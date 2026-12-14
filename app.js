@@ -6093,28 +6093,32 @@ async function surpriseMe(type) {
   openDetail(type, pick.id);
 }
 
+// Wires every Surprise me control: the one in the top nav and the one in the
+// phone bottom bar. Both share the .nav-surprise markup, so one loop covers
+// them.
 function setupSurpriseMe() {
-  const wrap = $("#nav-surprise");
-  const btn = $("#nav-surprise-btn");
-  const menu = $("#nav-surprise-menu");
-  if (!wrap || !btn || !menu) return;
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const open = wrap.classList.toggle("open");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  menu.querySelectorAll("button[data-surprise]").forEach((opt) => {
-    opt.addEventListener("click", () => {
-      wrap.classList.remove("open");
-      btn.setAttribute("aria-expanded", "false");
-      surpriseMe(opt.dataset.surprise);
+  document.querySelectorAll(".nav-surprise").forEach((wrap) => {
+    const btn = wrap.querySelector(".nav-surprise-btn, .bottom-nav-surprise-btn");
+    const menu = wrap.querySelector(".nav-surprise-menu");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = wrap.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
-  });
-  document.addEventListener("click", (e) => {
-    if (!wrap.contains(e.target)) {
-      wrap.classList.remove("open");
-      btn.setAttribute("aria-expanded", "false");
-    }
+    menu.querySelectorAll("button[data-surprise]").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        wrap.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+        surpriseMe(opt.dataset.surprise);
+      });
+    });
+    document.addEventListener("click", (e) => {
+      if (!wrap.contains(e.target)) {
+        wrap.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
   });
 }
 

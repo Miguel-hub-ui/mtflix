@@ -176,6 +176,33 @@ button { font-family: inherit; cursor: pointer; }
   cursor: pointer;
 }
 .nav-surprise-menu button:hover { background: var(--surface); color: var(--text); }
+/* The same control in the phone bottom bar: icon over a label like the other
+   tabs, with its menu opening upward so it clears the bar. */
+.bottom-nav .nav-surprise { flex: 1; }
+.bottom-nav-surprise-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  color: #a8abb5;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bottom-nav-surprise-btn svg { width: 25px; height: 25px; }
+.bottom-nav-surprise-btn:hover,
+.bottom-nav-surprise.open .bottom-nav-surprise-btn { color: var(--text); }
+.bottom-nav-surprise .nav-surprise-menu {
+  top: auto;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+}
 /* The Download link keeps its red colour, underline and bold weight in every
    state (hover and active included), so it always reads as a link out to the
    download page. Declared after the hover/active rules on purpose: same
