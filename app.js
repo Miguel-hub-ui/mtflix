@@ -2900,6 +2900,7 @@ async function buildHero() {
           .map(
             (group) => `
           <div class="hero-slide">
+            ${heroBackdropHTML(group[2])}
             ${heroCopyHTML(group[2])}
             <div class="hero-deck">
               <div class="hero-deck-glow"></div>
@@ -2981,6 +2982,17 @@ function wireHeroParallax() {
   hero.addEventListener("mouseleave", () => {
     hero.querySelectorAll(".hero-deck-card").forEach((card) => (card.style.translate = "0 0"));
   });
+}
+
+// The banner's own picture: the backdrop of the slide's centre card, so the
+// whole top of the page changes with the title shown in the middle. A dark
+// layer over it (styles.css) keeps the words and the cards easy to read.
+function heroBackdropHTML(item) {
+  if (!item.backdrop_path) return "";
+  return `
+    <div class="hero-backdrop" aria-hidden="true">
+      <img src="${img(item.backdrop_path, "w1280")}" alt="" />
+    </div>`;
 }
 
 // The words on the left of the banner: the centre card of the slide, spelled
