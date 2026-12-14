@@ -6067,7 +6067,59 @@ function showSetup(isRetry) {
   };
 }
 
+// "Surprise me" (top nav): one page of popular results is fetched under a
+// random page number, then one title from it is picked at random and its
+// details open. Titles without a poster are skipped so the pick never opens
+// a card with no artwork.
+async function surpriseMe(type) {
+  let data;
+  try {
+    data = await tmdb(`/discover/${type}`, {
+      sort_by: "popularity.desc",
+      "vote_count.gte": 100,
+      include_adult: false,
+      page: 1 + Math.floor(Math.random() * 10),
+    });
+  } catch (err) {
+    handleFetchError(err);
+    return;
+  }
+  const pool = (data.results || []).filter((r) => r.poster_path && (r.title || r.name));
+  if (!pool.length) {
+    showToast("No title came back. Try again.");
+    return;
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  openDetail(type, pick.id);
+}
+
+function setupSurpriseMe() {
+  const wrap = $("#nav-surprise");
+  const btn = $("#nav-surprise-btn");
+  const menu = $("#nav-surprise-menu");
+  if (!wrap || !btn || !menu) return;
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = wrap.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  menu.querySelectorAll("button[data-surprise]").forEach((opt) => {
+    opt.addEventListener("click", () => {
+      wrap.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      surpriseMe(opt.dataset.surprise);
+    });
+  });
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) {
+      wrap.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
 function setupNav() {
+  setupSurpriseMe();
   window.addEventListener("scroll", () => {
     $("#navbar").classList.toggle("scrolled", window.scrollY > 40);
   });
