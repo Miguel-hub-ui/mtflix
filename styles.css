@@ -3241,3 +3241,49 @@ body.intro-active { overflow: hidden; }
   .bottom-nav a { font-size: 0.7rem; }
   .bottom-nav a svg { width: 23px; height: 23px; }
 }
+
+/* Neon frame on the front card of the banner: a thin ring that fades from
+   pink to violet to teal, with a soft glow of the same colours around it. The
+   card you tap on a phone gets a cyan version of the same frame. */
+.hero-deck-slot-2::after,
+.hero-deck-card.is-picked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(165deg, #ff4fd8 0%, #b14bff 42%, #22d3ee 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.hero-deck-slot-2 {
+  box-shadow:
+    0 0 0 1px rgba(176, 78, 255, 0.5),
+    0 0 32px rgba(168, 85, 247, 0.45),
+    0 0 64px rgba(34, 211, 238, 0.22),
+    0 26px 60px rgba(0, 0, 0, 0.6);
+}
+.hero-deck-card.is-picked {
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.55),
+    0 0 26px rgba(34, 211, 238, 0.45),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 720px) {
+  /* On a phone the frame is pure cyan, as in the phone drawing. */
+  .hero-deck-slot-2::after,
+  .hero-deck-card.is-picked::after {
+    padding: 1.5px;
+    background: linear-gradient(170deg, #6ff0ff 0%, #22d3ee 55%, #0ea5c6 100%);
+  }
+  .hero-deck-slot-2 {
+    box-shadow:
+      0 0 0 1px rgba(34, 211, 238, 0.55),
+      0 0 28px rgba(34, 211, 238, 0.5),
+      0 0 56px rgba(34, 211, 238, 0.25);
+  }
+}
