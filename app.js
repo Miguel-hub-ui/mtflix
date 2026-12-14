@@ -2158,17 +2158,22 @@ function landscapeCardHTML(item, opts = {}) {
   const menu = opts.removable
     ? `<button class="card-menu-btn" data-remove-continue-id="${item.id}" aria-label="More options" aria-haspopup="true">⋮</button>`
     : "";
+  // Two pictures: the wide backdrop for a PC screen, and the poster for a
+  // phone, where the card is a small upright tile with its name underneath.
   return `
     <article class="card card-landscape${opts.removable ? " has-menu" : ""}" data-type="${item.media_type}" data-id="${item.id}">
-      <img class="card-landscape-img" loading="lazy" src="${img(item.backdrop_path || item.poster_path, item.backdrop_path ? "w780" : "w500")}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src=placeholderImage()">
-      <span class="card-landscape-shade"></span>
-      ${menu}
-      <span class="card-landscape-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      <div class="card-landscape-media">
+        <img class="card-landscape-img" loading="lazy" src="${img(item.backdrop_path || item.poster_path, item.backdrop_path ? "w780" : "w500")}" alt="" onerror="this.onerror=null;this.src=placeholderImage()">
+        <img class="card-landscape-poster" loading="lazy" src="${img(item.poster_path, "w342")}" alt="" onerror="this.onerror=null;this.src=placeholderImage()">
+        <span class="card-landscape-shade"></span>
+        <span class="card-landscape-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        ${menu}
+      </div>
+      ${pct ? `<div class="card-progress"><span style="width:${pct}%"></span></div>` : ""}
       <div class="card-landscape-info">
         <div class="card-landscape-title">${escapeHtml(item.title)}</div>
         <div class="card-landscape-sub">${escapeHtml(sub)}</div>
       </div>
-      ${pct ? `<div class="card-progress"><span style="width:${pct}%"></span></div>` : ""}
     </article>`;
 }
 
@@ -2244,7 +2249,7 @@ function buildRowSection(rowDef) {
   section.innerHTML = `
     <div class="row-header">
       <h2 class="row-title">${rowIconHTML(rowDef.icon)}${escapeHtml(t(rowDef.titleKey))}</h2>
-      ${rowDef.path ? `<button type="button" class="row-see-more">${escapeHtml(t("row_see_more"))}</button>` : ""}
+      ${rowDef.path ? `<button type="button" class="row-see-more">${escapeHtml(t("row_see_more"))}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>` : ""}
     </div>
     <div class="row-body">
       <button class="row-nav prev" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>

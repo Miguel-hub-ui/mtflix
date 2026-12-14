@@ -3036,3 +3036,130 @@ body.intro-active { overflow: hidden; }
   height: 17px;
   filter: drop-shadow(0 0 8px rgba(229, 9, 20, 0.45));
 }
+
+/* Wide continue card: the backdrop sits in its own box so a phone can swap in
+   the poster instead (see the phone block further down). */
+.card-landscape-media { position: absolute; inset: 0; }
+.card-landscape-poster { display: none; }
+.row-see-more svg { width: 14px; height: 14px; margin-left: 2px; }
+
+/* --- Phone home, picture by picture ------------------------------------- */
+@media (max-width: 720px) {
+  /* Bar: logo and avatar on the first line, the search field full width
+     underneath. */
+  .navbar { flex-wrap: wrap; gap: 6px 10px; padding: 12px 4% 8px; }
+  .nav-search { order: 3; flex: 1 0 100%; padding: 10px 16px; }
+  .avatar-wrap { order: 2; margin-left: auto; flex-shrink: 0; }
+  .search-suggest { left: 0; right: 0; width: auto; }
+
+  /* Banner: the fan of cards, then the name, the score line and the two
+     buttons, then the dots -- the banner now grows with its words instead of
+     keeping a fixed height. */
+  .hero { height: auto; min-height: 0; }
+  .hero-track { position: relative; inset: auto; height: auto; }
+  .hero-slide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    padding: 130px 0 0;
+  }
+  .hero-deck { order: 1; height: 280px; padding: 0; align-items: center; }
+  .hero-deck-slot-1,
+  .hero-deck-slot-3 { margin: 0 -12%; border-radius: 14px; }
+  .hero-deck-info { display: none; }
+  .hero-copy {
+    order: 2;
+    display: flex;
+    position: static;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    padding: 18px 20px 0;
+    text-align: center;
+    z-index: 3;
+  }
+  .hero-copy-eyebrow,
+  .hero-copy-text { display: none; }
+  .hero-copy-title {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 800;
+    font-size: 1.85rem;
+    line-height: 1.12;
+    text-align: center;
+    margin-bottom: 10px;
+    -webkit-line-clamp: 2;
+  }
+  .hero-copy-meta { justify-content: center; gap: 8px; font-size: 0.82rem; margin-bottom: 18px; }
+  .hero-copy-actions { display: flex; gap: 12px; width: 100%; max-width: 360px; }
+  .hero-copy-actions .btn {
+    flex: 1 1 0;
+    justify-content: center;
+    border-radius: 30px;
+    padding: 13px 10px;
+    font-size: 0.95rem;
+  }
+  .hero-copy-actions .btn-accent { box-shadow: 0 10px 26px rgba(34, 211, 238, 0.32); }
+  .hero-copy-actions .btn-ghost {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    backdrop-filter: none;
+  }
+  /* Dots become small bars, centred under the buttons. */
+  .hero-dots { position: static; transform: none; justify-content: center; padding: 18px 0 6px; z-index: 3; }
+  .hero-dot { width: 15px; height: 5px; border-radius: 3px; clip-path: none; background: rgba(255, 255, 255, 0.28); }
+  .hero-dot.active { transform: none; background: var(--accent); }
+
+  /* Rows: name and icon on the left, "See more" with a chevron on the right. */
+  .rows { margin-top: 0; padding-top: 16px; gap: 26px; }
+  .row-header { padding: 0 16px; margin-bottom: 10px; align-items: center; }
+  .row-title { font-size: 1.05rem; gap: 8px; }
+  .row-title .row-icon svg { width: 22px; height: 22px; }
+  .row-see-more {
+    text-decoration: none;
+    color: #d3d6de;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+  }
+  .row-scroller { gap: 10px; padding: 4px 16px; }
+
+  /* Continue Watching: small upright tiles, name and time under the picture,
+     progress bar above the name. */
+  .card-landscape { width: 132px; aspect-ratio: auto; background: transparent; }
+  .card-landscape-media {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .card-landscape-img { display: none; }
+  .card-landscape-poster { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .card-landscape-shade { background: linear-gradient(to top, rgba(4, 4, 8, 0.62), transparent 55%); }
+  .card-landscape-play { top: auto; bottom: 8px; right: 8px; translate: 0 0; width: 28px; height: 28px; }
+  .card-landscape-play svg { width: 13px; height: 13px; }
+  .card-landscape .card-menu-btn { top: 6px; right: 6px; width: 24px; height: 24px; font-size: 0.9rem; }
+  .card-landscape .card-progress { position: static; margin: 8px 0 0; height: 3px; }
+  .card-landscape-info { position: static; padding: 6px 0 0; right: auto; }
+  .card-landscape-title { font-size: 0.8rem; }
+  .card-landscape-sub { font-size: 0.7rem; color: var(--muted); }
+
+  /* Bottom bar: the open tab is teal with a small line under it. */
+  .bottom-nav a.active,
+  .bottom-nav a.active svg { color: var(--accent); }
+  .bottom-nav a.active::after {
+    content: "";
+    display: block;
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    margin-top: 1px;
+  }
+}
