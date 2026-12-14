@@ -3176,3 +3176,37 @@ body.intro-active { overflow: hidden; }
   height: 16px;
   filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.35));
 }
+
+/* Phone banner, second pass: the fan fits the screen again (it grew too big
+   after the first pass), the name stays white and the score line keeps its
+   gaps. */
+@media (max-width: 720px) {
+  .hero-slide { padding: 116px 0 0; }
+  .hero-deck { height: 220px; }
+  .hero-deck-slot-1,
+  .hero-deck-slot-3 { margin: 0 -7%; border-radius: 12px; }
+  .hero-deck-slot-2 { border-radius: 12px; }
+  .hero-copy { padding: 14px 18px 0; }
+  .hero-copy-title {
+    color: #fff;
+    font-size: 1.45rem;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .hero-copy-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.76rem;
+    margin-bottom: 14px;
+  }
+  .hero-copy-actions { max-width: 330px; }
+  .hero-copy-actions .btn {
+    padding: 11px 8px;
+    font-size: 0.85rem;
+    border-radius: 26px;
+  }
+  .hero-copy-actions .btn svg { width: 16px; height: 16px; }
+  .hero-dots { padding: 14px 0 4px; gap: 7px; }
+  .hero-dot { width: 12px; height: 4px; background: rgba(255, 255, 255, 0.35); }
+}
