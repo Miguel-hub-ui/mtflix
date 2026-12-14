@@ -1,10 +1,11 @@
+/* Deep navy-black, the colour of the site drawings, with white text. */
 :root {
-  --bg: #1a1a1a;
-  --surface: #232323;
-  --surface-2: #2e2e2e;
-  --border: #3a3a3a;
-  --text: #7dd8e6;
-  --muted: #93b0b6;
+  --bg: #050a13;
+  --surface: #0d1622;
+  --surface-2: #16212f;
+  --border: #1e2b3a;
+  --text: #f2f5f9;
+  --muted: #93a3b8;
   --accent: #22d3ee;
   --accent-hover: #67e8f9;
   --radius: 10px;
@@ -3285,5 +3286,30 @@ body.intro-active { overflow: hidden; }
       0 0 0 1px rgba(34, 211, 238, 0.55),
       0 0 28px rgba(34, 211, 238, 0.5),
       0 0 56px rgba(34, 211, 238, 0.25);
+  }
+}
+
+/* A card under the mouse gets the same neon frame as the front card, so the
+   colour lines follow whichever movie you point at. */
+@media (hover: hover) {
+  .hero-deck-card:hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(165deg, #ff4fd8 0%, #b14bff 42%, #22d3ee 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .hero-deck-card:hover {
+    box-shadow:
+      0 0 0 1px rgba(176, 78, 255, 0.45),
+      0 0 28px rgba(168, 85, 247, 0.4),
+      0 0 56px rgba(34, 211, 238, 0.2),
+      0 20px 44px rgba(0, 0, 0, 0.6);
   }
 }
