@@ -1145,7 +1145,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 const ROWS = [
-  { id: "trending", titleKey: "row_trending", path: "/trending/all/day" },
+  { id: "trending", titleKey: "row_trending", path: "/trending/all/day", icon: "flame" },
   { id: "popular-movies", titleKey: "row_popmovies", path: "/movie/popular" },
   { id: "top-rated", titleKey: "row_toprated", path: "/movie/top_rated" },
   // Studio rows: TMDB production company IDs (Marvel Studios / Marvel
@@ -2142,7 +2142,38 @@ function bookmarkSvg() {
   return '<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>';
 }
 
+// Wide 16:9 card for the Continue Watching row: backdrop, title, what is
+// left of it, a play badge and the teal progress bar along the bottom.
+function landscapeCardHTML(item, opts = {}) {
+  const pct = item.progressPct || 0;
+  const left = !item.remainingMin
+    ? ""
+    : item.remainingMin >= 60
+    ? `${Math.floor(item.remainingMin / 60)}h ${item.remainingMin % 60}m left`
+    : `${item.remainingMin}m left`;
+  const sub =
+    item.media_type === "tv" && item.episode
+      ? `S${item.season || 1} · E${item.episode}${pct ? ` · ${pct}%` : ""}`
+      : left || (pct ? `${pct}% watched` : "Continue");
+  const menu = opts.removable
+    ? `<button class="card-menu-btn" data-remove-continue-id="${item.id}" aria-label="More options" aria-haspopup="true">⋮</button>`
+    : "";
+  return `
+    <article class="card card-landscape${opts.removable ? " has-menu" : ""}" data-type="${item.media_type}" data-id="${item.id}">
+      <img class="card-landscape-img" loading="lazy" src="${img(item.backdrop_path || item.poster_path, item.backdrop_path ? "w780" : "w500")}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src=placeholderImage()">
+      <span class="card-landscape-shade"></span>
+      ${menu}
+      <span class="card-landscape-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      <div class="card-landscape-info">
+        <div class="card-landscape-title">${escapeHtml(item.title)}</div>
+        <div class="card-landscape-sub">${escapeHtml(sub)}</div>
+      </div>
+      ${pct ? `<div class="card-progress"><span style="width:${pct}%"></span></div>` : ""}
+    </article>`;
+}
+
 function cardHTML(item, opts = {}) {
+  if (opts.landscape) return landscapeCardHTML(item, opts);
   const epBadge = item.episode ? `<div class="card-ep-badge">S${item.season || 1} · E${item.episode}</div>` : "";
   const menu = opts.removable
     ? `<button class="card-menu-btn" data-remove-continue-id="${item.id}" aria-label="More options" aria-haspopup="true">⋮</button>`
@@ -2173,13 +2204,25 @@ function skeletonRow(count = 8) {
   return Array.from({ length: count }, () => '<div class="skeleton-card"></div>').join("");
 }
 
+// Small icon in front of a row's name, like the film reel and the flame in
+// the design. Only the two rows that name an icon get one.
+function rowIconHTML(name) {
+  if (name === "flame") {
+    return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.6 5 9a5 5 0 0 1-10 0c0-1.6.7-3 1.5-4.2 0 1.6.8 2.7 1.8 2.7 1.4 0 1.9-1.6 1.7-3.3C11.6 4.6 12 2 12 2zm0 19a6 6 0 0 1-3.2-11 5.3 5.3 0 0 0 1.7 3.3c1.6 1.2 2.6 1 2.9-.4a6 6 0 0 1 4.2 5.5A6 6 0 0 1 12 21z"/></svg>';
+  }
+  if (name === "film") {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M7 4.5v15M17 4.5v15M2.5 9.5h4.5M2.5 14.5h4.5M17 9.5h4.5M17 14.5h4.5"/></svg>';
+  }
+  return "";
+}
+
 function buildRowSection(rowDef) {
   const section = document.createElement("section");
   section.className = "row-section";
   section.dataset.rowId = rowDef.id;
   section.innerHTML = `
     <div class="row-header">
-      <h2 class="row-title">${escapeHtml(t(rowDef.titleKey))}</h2>
+      <h2 class="row-title">${rowIconHTML(rowDef.icon)}${escapeHtml(t(rowDef.titleKey))}</h2>
       ${rowDef.path ? `<button type="button" class="row-see-more">${escapeHtml(t("row_see_more"))}</button>` : ""}
     </div>
     <div class="row-body">
@@ -2219,10 +2262,10 @@ async function renderRows(filter) {
   if (filter === "home") {
     const continueWatching = continueItems();
     if (continueWatching.length) {
-      const cwSection = buildRowSection({ id: "continue", titleKey: "row_continue" });
+      const cwSection = buildRowSection({ id: "continue", titleKey: "row_continue", icon: "film" });
       container.appendChild(cwSection);
       wireRowArrows(cwSection);
-      fillRow(cwSection, continueWatching, { removable: true });
+      fillRow(cwSection, continueWatching, { removable: true, landscape: true });
     }
   }
 
@@ -2857,6 +2900,7 @@ async function buildHero() {
           .map(
             (group) => `
           <div class="hero-slide">
+            ${heroCopyHTML(group[2])}
             <div class="hero-deck">
               <div class="hero-deck-glow"></div>
               ${group.map((item, idx) => heroDeckCardHTML(item, idx)).join("")}
@@ -2895,6 +2939,20 @@ async function buildHero() {
     hero.querySelectorAll(".hero-deck-card").forEach((card) => {
       card.addEventListener("click", () => openDetail(card.dataset.type, card.dataset.id, false));
     });
+    // The words beside the deck (PC only): "Watch Now" starts the title
+    // straight away, "More Info" opens its details.
+    hero.querySelectorAll(".hero-watch").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startPlayback(btn.dataset.type, btn.dataset.id);
+      });
+    });
+    hero.querySelectorAll(".hero-more").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDetail(btn.dataset.type, btn.dataset.id, false);
+      });
+    });
     wireHeroParallax();
   } catch (err) {
     handleFetchError(err);
@@ -2923,6 +2981,33 @@ function wireHeroParallax() {
   hero.addEventListener("mouseleave", () => {
     hero.querySelectorAll(".hero-deck-card").forEach((card) => (card.style.translate = "0 0"));
   });
+}
+
+// The words on the left of the banner: the centre card of the slide, spelled
+// out. Hidden on phones, where the deck keeps the whole banner.
+function heroCopyHTML(item) {
+  const meta = [
+    item.vote_average ? `<span class="hero-copy-score">★ ${rating(item.vote_average)}</span>` : "",
+    year(item.date) ? `<span>${year(item.date)}</span>` : "",
+    `<span>${item.media_type === "tv" ? "Series" : "Film"}</span>`,
+  ]
+    .filter(Boolean)
+    .join('<span class="hero-copy-dot">·</span>');
+  return `
+    <div class="hero-copy">
+      <p class="hero-copy-eyebrow">FEATURED</p>
+      <h2 class="hero-copy-title">${escapeHtml(item.title)}</h2>
+      ${item.overview ? `<p class="hero-copy-text">${escapeHtml(item.overview)}</p>` : ""}
+      <div class="hero-copy-meta">${meta}</div>
+      <div class="hero-copy-actions">
+        <button type="button" class="btn btn-accent hero-watch" data-type="${item.media_type}" data-id="${item.id}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch Now
+        </button>
+        <button type="button" class="btn btn-ghost hero-more" data-type="${item.media_type}" data-id="${item.id}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>More Info
+        </button>
+      </div>
+    </div>`;
 }
 
 // One card of the poster-deck hero. Slot 2 is the tall center card; slots
@@ -4092,6 +4177,7 @@ function continueItems() {
       season: w.season,
       episode: w.episode,
       progressPct: w.d ? Math.min(100, Math.round((w.t / w.d) * 100)) : 0,
+      remainingMin: w.d && w.t ? Math.max(1, Math.round((w.d - w.t) / 60)) : null,
     }));
 }
 

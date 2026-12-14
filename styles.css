@@ -2835,3 +2835,151 @@ body.intro-active { overflow: hidden; }
   .intro-logo { width: 130px; }
   .intro-word { font-size: 1.8rem; }
 }
+
+/* --- Home look: wide banner words, wide continue cards, row icons -------- */
+
+/* Row name with its little icon (film reel for Continue Watching, flame for
+   Trending Now). */
+.row-title { display: flex; align-items: center; gap: 9px; }
+.row-title svg { width: 21px; height: 21px; color: #e8eaee; flex-shrink: 0; }
+
+/* Continue Watching: 16:9 cards instead of posters, so the backdrop shows
+   and the name, what is left and the play badge all fit on one picture. */
+.card-landscape {
+  width: 320px;
+  aspect-ratio: 16 / 9;
+  background: #101018;
+}
+.card-landscape-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-landscape-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 4, 8, 0.86) 0%, rgba(4, 4, 8, 0.4) 55%, rgba(4, 4, 8, 0.1) 100%),
+    linear-gradient(to top, rgba(4, 4, 8, 0.75), transparent 55%);
+  pointer-events: none;
+}
+.card-landscape-info {
+  position: absolute;
+  left: 0;
+  right: 56px;
+  bottom: 0;
+  padding: 12px 14px 18px;
+  z-index: 2;
+}
+.card-landscape-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+.card-landscape-sub { font-size: 0.76rem; color: #c9ccd4; margin-top: 3px; }
+.card-landscape-play {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(6, 8, 12, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  z-index: 2;
+}
+.card-landscape-play svg { width: 17px; height: 17px; }
+.card-landscape .card-progress { left: 14px; right: 14px; bottom: 10px; height: 4px; }
+.card-landscape .card-menu-btn { top: 8px; right: 8px; width: 28px; height: 28px; font-size: 0.95rem; }
+
+/* The words beside the deck are a PC-only part of the banner. */
+.hero-copy { display: none; }
+
+@media (min-width: 1024px) {
+  .hero-slide {
+    display: flex;
+    align-items: center;
+    gap: 2%;
+    padding: 96px 3% 150px;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 0 0 32%;
+    max-width: 32%;
+    position: relative;
+    z-index: 7;
+  }
+  .hero-copy-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.42em;
+    color: #cdd1d8;
+    margin-bottom: 16px;
+  }
+  .hero-copy-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(2.1rem, 3.2vw, 3.4rem);
+    line-height: 1.04;
+    color: #fff;
+    margin-bottom: 18px;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.6);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-copy-text {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #c5c9d2;
+    max-width: 36ch;
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-copy-meta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #d8dbe1;
+  }
+  .hero-copy-score { color: #ffd166; }
+  .hero-copy-dot { color: #787c87; }
+  .hero-copy-actions { display: flex; gap: 12px; }
+  .hero-copy-actions .btn { border-radius: 30px; padding: 12px 26px; }
+  .hero-copy-actions .btn-accent { box-shadow: 0 12px 34px rgba(34, 211, 238, 0.32); }
+
+  /* Deck keeps the right side of the banner; cards size from their own
+     width so the fan steps down evenly at any window width. */
+  .hero-deck { flex: 1 1 auto; height: 100%; padding: 0; }
+  .hero-deck-glow { inset: -6% 0; }
+  .hero-deck-slot-0,
+  .hero-deck-slot-4 { width: 19%; height: auto; aspect-ratio: 2 / 3; max-height: 72%; }
+  .hero-deck-slot-1,
+  .hero-deck-slot-3 { width: 22%; height: auto; aspect-ratio: 2 / 3; max-height: 84%; }
+  .hero-deck-slot-2 {
+    width: 26%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    max-height: 96%;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.45), 0 0 46px rgba(34, 211, 238, 0.22);
+  }
+  .rows { margin-top: -70px; }
+  .hero-dots { bottom: 100px; }
+}
