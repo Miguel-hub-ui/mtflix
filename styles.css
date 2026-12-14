@@ -3022,3 +3022,17 @@ body.intro-active { overflow: hidden; }
   transition: opacity 0.5s ease;
 }
 .hero-backdrop .hero-backdrop-img.active { opacity: 0.65; }
+
+/* Coloured section icons on the home rows (flame, crown, Marvel, DC, star,
+   swords, saucer, mask, comedy masks, clapperboard). */
+.row-title .row-icon { display: inline-flex; align-items: center; }
+.row-title .row-icon svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 0 7px rgba(120, 200, 255, 0.35));
+}
+.row-title .row-icon.is-wide svg {
+  width: 46px;
+  height: 17px;
+  filter: drop-shadow(0 0 8px rgba(229, 9, 20, 0.45));
+}

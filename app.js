@@ -1146,17 +1146,17 @@ document.addEventListener("visibilitychange", () => {
 
 const ROWS = [
   { id: "trending", titleKey: "row_trending", path: "/trending/all/day", icon: "flame" },
-  { id: "popular-movies", titleKey: "row_popmovies", path: "/movie/popular" },
-  { id: "top-rated", titleKey: "row_toprated", path: "/movie/top_rated" },
+  { id: "popular-movies", titleKey: "row_popmovies", path: "/movie/popular", icon: "crown" },
+  { id: "top-rated", titleKey: "row_toprated", path: "/movie/top_rated", icon: "star" },
   // Studio rows: TMDB production company IDs (Marvel Studios / Marvel
   // Entertainment; DC Comics / DC Entertainment / DC Studios), OR-ed with "|".
-  { id: "marvel", titleKey: "row_marvel", path: "/discover/movie", params: { with_companies: "420|7505", sort_by: "popularity.desc" } },
-  { id: "dc", titleKey: "row_dc", path: "/discover/movie", params: { with_companies: "429|9993|128064", sort_by: "popularity.desc" } },
-  { id: "action", titleKey: "row_action", path: "/discover/movie", params: { with_genres: 28, sort_by: "popularity.desc" } },
-  { id: "scifi", titleKey: "row_scifi", path: "/discover/movie", params: { with_genres: 878, sort_by: "popularity.desc" } },
-  { id: "horror", titleKey: "row_horror", path: "/discover/movie", params: { with_genres: 27, sort_by: "popularity.desc" } },
-  { id: "comedy", titleKey: "row_comedy", path: "/discover/movie", params: { with_genres: 35, sort_by: "popularity.desc" } },
-  { id: "animation", titleKey: "row_animation", path: "/discover/movie", params: { with_genres: 16, sort_by: "popularity.desc" } },
+  { id: "marvel", titleKey: "row_marvel", path: "/discover/movie", params: { with_companies: "420|7505", sort_by: "popularity.desc" }, icon: "marvel" },
+  { id: "dc", titleKey: "row_dc", path: "/discover/movie", params: { with_companies: "429|9993|128064", sort_by: "popularity.desc" }, icon: "dc" },
+  { id: "action", titleKey: "row_action", path: "/discover/movie", params: { with_genres: 28, sort_by: "popularity.desc" }, icon: "swords" },
+  { id: "scifi", titleKey: "row_scifi", path: "/discover/movie", params: { with_genres: 878, sort_by: "popularity.desc" }, icon: "ufo" },
+  { id: "horror", titleKey: "row_horror", path: "/discover/movie", params: { with_genres: 27, sort_by: "popularity.desc" }, icon: "ghost" },
+  { id: "comedy", titleKey: "row_comedy", path: "/discover/movie", params: { with_genres: 35, sort_by: "popularity.desc" }, icon: "masks" },
+  { id: "animation", titleKey: "row_animation", path: "/discover/movie", params: { with_genres: 16, sort_by: "popularity.desc" }, icon: "clapper" },
   // Turkish series row: TMDB's discover endpoint filters by original
   // language, so this surfaces the existing catalog -- same
   // posters/details/player as every other row, no extra provider needed.
@@ -2204,16 +2204,37 @@ function skeletonRow(count = 8) {
   return Array.from({ length: count }, () => '<div class="skeleton-card"></div>').join("");
 }
 
-// Small icon in front of a row's name, like the film reel and the flame in
-// the design. Only the two rows that name an icon get one.
+// Small coloured icon in front of a row's name -- a flame for Trending, a
+// crown for Popular, the Marvel and DC marks, a star, swords, a saucer, a
+// mask, the comedy masks and a clapperboard. Each one is a plain inline SVG
+// with its own gradient, so nothing extra has to be downloaded; the soft glow
+// around it comes from styles.css (.row-icon).
+const ROW_ICONS = {
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M7 4.5v15M17 4.5v15M2.5 9.5h4.5M2.5 14.5h4.5M17 9.5h4.5M17 14.5h4.5"/></svg>',
+  flame:
+    '<svg viewBox="0 0 24 24"><defs><linearGradient id="icFlame" x1="0" y1="1" x2="0.3" y2="0"><stop offset="0" stop-color="#ff2d2d"/><stop offset="0.55" stop-color="#ff7a18"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><path fill="url(#icFlame)" d="M12 2c.4 3 2.4 4.4 3.8 6.3A7.6 7.6 0 0 1 17.8 13a5.9 5.9 0 0 1-11.7.2c0-1.6.6-3 1.5-4.2.2 1.3.9 2.2 1.9 2.3 1.4.1 2-1.4 1.8-3.1C11.1 6.2 11.4 3.7 12 2z"/><path fill="#ffe066" opacity="0.85" d="M12 12.4c1.4 1 2.2 2.2 2.2 3.4a2.2 2.2 0 1 1-4.4 0c0-1.2.8-2.4 2.2-3.4z"/></svg>',
+  crown:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="url(#icCrown)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="icCrown" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0ea5c6"/><stop offset="1" stop-color="#8ef4ff"/></linearGradient></defs><path d="M3 8l4.6 3.2L12 5l4.4 6.2L21 8l-1.8 9.4H4.8L3 8z"/><path d="M5.6 20.4h12.8"/></svg>',
+  marvel:
+    '<svg viewBox="0 0 44 16"><rect width="44" height="16" rx="2" fill="#e50914"/><text x="22" y="12" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="9.5" font-weight="900" fill="#fff" letter-spacing="0">MARVEL</text></svg>',
+  dc: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="#0b2f5a" stroke="#3aa0ff" stroke-width="1.3"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="9" font-weight="900" fill="#ffffff">DC</text></svg>',
+  star: '<svg viewBox="0 0 24 24"><defs><linearGradient id="icStar" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9d00"/><stop offset="1" stop-color="#ffe066"/></linearGradient></defs><path fill="none" stroke="url(#icStar)" stroke-width="1.7" stroke-linejoin="round" d="M12 3.4l2.8 5.7 6.2.9-4.5 4.3 1.1 6.1L12 17.5l-5.6 2.9 1.1-6.1L3 9.9l6.2-.9L12 3.4z"/></svg>',
+  swords:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="url(#icSwords)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="icSwords" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><path d="M4.5 21L18 6.5"/><path d="M19.5 21L6 6.5"/><path d="M15.4 4.6h4v4"/><path d="M8.6 4.6h-4v4"/><path d="M4.5 17.4l2.2 2.2M19.5 17.4l-2.2 2.2"/></svg>',
+  ufo: '<svg viewBox="0 0 24 24"><defs><linearGradient id="icUfo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d5ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="#a78bfa" opacity="0.45" d="M9.2 14.6l1.4 6.4h3.2l1.4-6.4z"/><ellipse cx="12" cy="13.4" rx="9" ry="3.3" fill="url(#icUfo)"/><path fill="#c4b5fd" d="M12 3.6c2.9 0 4.9 2.5 4.9 5.4H7.1c0-2.9 2-5.4 4.9-5.4z"/></svg>',
+  ghost:
+    '<svg viewBox="0 0 24 24"><defs><linearGradient id="icGhost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9bcc6"/></linearGradient></defs><path fill="url(#icGhost)" d="M12 2c5 0 8 3.6 8 9v9c0 1.6-1.4 2-2.4 1L16 19.4 14.4 21c-.7.7-1.7.7-2.4 0L10.4 19.4 8.4 21C7.4 22 6 21.6 6 20v-9c0-5.4 3-9 6-9z"/><ellipse cx="9.2" cy="9.4" rx="1.5" ry="2.4" fill="#0b0b10"/><ellipse cx="14.8" cy="9.4" rx="1.5" ry="2.4" fill="#0b0b10"/><path fill="#0b0b10" d="M12 13c1.1 0 1.8 1.2 1.8 2.4 0 1-.8 1.6-1.8 1.6s-1.8-.6-1.8-1.6c0-1.2.7-2.4 1.8-2.4z"/></svg>',
+  masks:
+    '<svg viewBox="0 0 24 24"><defs><linearGradient id="icMasks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path fill="#c9ccd4" opacity="0.65" d="M14 5h7v8.4a3.5 3.5 0 0 1-7 0V5z"/><path fill="url(#icMasks)" d="M3 5h7v8.4a3.5 3.5 0 0 1-7 0V5z"/><circle cx="5.3" cy="8.2" r="0.85" fill="#3a2a00"/><circle cx="7.7" cy="8.2" r="0.85" fill="#3a2a00"/><path fill="none" stroke="#3a2a00" stroke-width="1.1" stroke-linecap="round" d="M5.2 11.2c.6.9 1.9.9 2.5 0"/></svg>',
+  clapper:
+    '<svg viewBox="0 0 24 24"><defs><linearGradient id="icClap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect x="2.6" y="9.4" width="18.8" height="11.6" rx="2.4" fill="none" stroke="url(#icClap)" stroke-width="1.8"/><path fill="url(#icClap)" opacity="0.9" d="M2.6 9.4l.9-4.5 18.3 2.3-.6 2.2z"/><path fill="#22d3ee" d="M10.4 12.6l4.8 2.7-4.8 2.7z"/></svg>',
+};
+
 function rowIconHTML(name) {
-  if (name === "flame") {
-    return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.6 5 9a5 5 0 0 1-10 0c0-1.6.7-3 1.5-4.2 0 1.6.8 2.7 1.8 2.7 1.4 0 1.9-1.6 1.7-3.3C11.6 4.6 12 2 12 2zm0 19a6 6 0 0 1-3.2-11 5.3 5.3 0 0 0 1.7 3.3c1.6 1.2 2.6 1 2.9-.4a6 6 0 0 1 4.2 5.5A6 6 0 0 1 12 21z"/></svg>';
-  }
-  if (name === "film") {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M7 4.5v15M17 4.5v15M2.5 9.5h4.5M2.5 14.5h4.5M17 9.5h4.5M17 14.5h4.5"/></svg>';
-  }
-  return "";
+  const svg = ROW_ICONS[name];
+  if (!svg) return "";
+  const wide = name === "marvel";
+  return `<span class="row-icon${wide ? " is-wide" : ""}">${svg}</span>`;
 }
 
 function buildRowSection(rowDef) {
