@@ -179,10 +179,6 @@
       <a href="#" data-filter="movie" data-i18n="nav_movies">Movies</a>
       <a href="#" data-filter="tv" data-i18n="nav_tv">TV Shows</a>
       <a href="#" data-filter="list" data-i18n="nav_list">My List</a>
-      <!-- Plain link to the download page: no data-filter, so setupNav()
-           leaves its click alone and it just navigates. Always red,
-           underlined and bold (.nav-download in styles.css). -->
-      <a href="https://mtflix.site/download.html" class="nav-download" id="nav-download">Download</a>
       <!-- Surprise me: asks movie or TV show, then opens a random title's
            details. Wired in setupSurpriseMe() (app.js). -->
       <div class="nav-surprise" id="nav-surprise">
@@ -195,6 +191,10 @@
           <button type="button" data-surprise="tv">Random TV show</button>
         </div>
       </div>
+      <!-- Plain link to the download page: no data-filter, so setupNav()
+           leaves its click alone and it just navigates. Always red,
+           underlined and bold (.nav-download in styles.css). -->
+      <a href="https://mtflix.site/download.html" class="nav-download" id="nav-download">Download</a>
     </nav>
 
     <button class="nav-burger" id="nav-burger" aria-label="Menu" type="button">
