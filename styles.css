@@ -126,14 +126,14 @@ button { font-family: inherit; cursor: pointer; }
 }
 .nav-links a:hover, .nav-links a.active { color: var(--text); }
 .nav-links a.active { font-weight: 700; }
-/* The Download link keeps the accent colour, underline and bold weight in
-   every state (hover and active included), so it always reads as a link out
-   to the download page. Declared after the hover/active rules on purpose:
-   same specificity, later wins. */
+/* The Download link keeps its red colour, underline and bold weight in every
+   state (hover and active included), so it always reads as a link out to the
+   download page. Declared after the hover/active rules on purpose: same
+   specificity, later wins. */
 .nav-links a.nav-download,
 .nav-links a.nav-download:hover,
 .nav-links a.nav-download.active {
-  color: var(--accent);
+  color: #e50914;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
