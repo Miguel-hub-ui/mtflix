@@ -136,7 +136,7 @@ A manual server switch only applies to the title you're currently watching and i
 
 A source whose own player auto-advances internally can set `hasInternalAutoNext` so MTFlix's silent auto-advance stays off for it — the manual **Next Episode** button still appears.
 
-Every TV show also gets a **Next Episode** button in the watch page header, next to the source picker, from the first second of an episode (the outro prompt only covers the last 3%). It starts the next episode at 0:00, hides on a series finale, and reads **Next Season** with the new `S/E` number on the last episode of a season, so a season change is just the next click. It is hidden while the Arabic dub is playing, because that row picks its own episode order.
+A TV show with a saved position also gets a **Next Episode** button on its details page, between **Resume** and **Start Over**. It starts the next episode at 0:00, shows the new `S/E` number, and reads **Next Season** on the last episode of a season; a series finale shows no button. The watch page itself only has the outro prompt.
 
 - **Continue Watching** works on all sources. A 15-second wall-clock heartbeat estimates elapsed watch time (using TMDB's runtime as the target duration) as a baseline that doesn't depend on the player sending anything at all.
 - A small status chip (bottom-left) shows live player state (`#messageArea`) when the active source sends progress events.

@@ -29,7 +29,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <meta name="theme-color" content="#000000" />
-  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="styles.css?v=53" />
 </head>
 <body class="watch-page" data-page="watch">
   <script src="offline.js"></script>
@@ -48,16 +48,6 @@
           </button>
           <div class="watch-source-menu" id="watch-source-menu"></div>
         </div>
-        <!-- Always-visible next-episode control (TV only). The outro prompt
-             inside the stage only shows in the last 3% of an episode; this
-             one lets a viewer move on at any time and turns into "Next
-             Season" on a season's last episode. Filled in by
-             updateNextEpisodeButton(). -->
-        <button type="button" class="watch-next-ep-btn" id="watch-next-ep" hidden>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8z" /><path d="M17 4h2v16h-2z" /></svg>
-          <span id="watch-next-ep-text">Next Episode</span>
-          <small id="watch-next-ep-sub"></small>
-        </button>
       </div>
       <div id="modal-hero" class="watch-stage"></div>
     </div>
@@ -86,6 +76,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-  <script src="app.js?v=127"></script>
+  <script src="app.js?v=128"></script>
 </body>
 </html>
