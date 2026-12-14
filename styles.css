@@ -1076,6 +1076,32 @@ body.watch-page {
   white-space: nowrap;
 }
 .watch-source-dropdown { position: relative; margin-left: auto; }
+/* Always-visible "Next Episode" button in the watch header. The outro prompt
+   (.next-ep-prompt) only appears in an episode's last 3%, so this one lets a
+   viewer move on at any time; it reads "Next Season" on a season's last
+   episode. Hidden (the [hidden] attribute) for movies and for the final
+   episode of a series. */
+.watch-next-ep-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 9px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.watch-next-ep-btn[hidden] { display: none; }
+.watch-next-ep-btn:hover,
+.watch-next-ep-btn:focus-visible { border-color: var(--accent); background: var(--surface-2); }
+.watch-next-ep-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.watch-next-ep-btn small { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.watch-next-ep-btn:hover small { color: var(--text); }
 .watch-source-btn {
   display: flex;
   align-items: center;

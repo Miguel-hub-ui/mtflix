@@ -3071,6 +3071,7 @@ function startPlayback(type, id, season, episode, opts = {}) {
 // reloads in place.
 async function resumeCurrentPlayer() {
   if (!currentPlayer) return;
+  updateNextEpisodeButton();
   const watch = getWatch(currentPlayer.id);
   const url = buildPlayerUrl(currentPlayer.type, currentPlayer.id, currentPlayer.season || 1, currentPlayer.episode || 1, watch.t);
   injectPlayer(url);
@@ -3375,7 +3376,7 @@ function showNextEpisodeCountdown(season, episode, { autoAdvance = false } = {})
       ${autoAdvance ? `<span class="next-ep-fill" id="next-ep-fill"></span>` : ""}
       <span class="next-ep-content">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        Next Episode
+        ${currentPlayer && Number(currentPlayer.season) !== Number(season) ? "Next Season" : "Next Episode"}
         <small>S${season} · E${episode}</small>
       </span>
     </button>`;
@@ -3420,12 +3421,79 @@ function showNextEpisodeCountdown(season, episode, { autoAdvance = false } = {})
 // Ticker for the auto-advance poll inside showNextEpisodeCountdown.
 let nextEpEndTimer = null;
 
+// The episode after the one playing now: the next number in the season, or
+// the first episode of the next season on a season's last episode. Null for
+// movies, for a series finale, and while the Arabic dub owns the episode
+// order (its own row picks the episode there).
+function nextEpisodeTarget() {
+  if (!currentPlayer || currentPlayer.type !== "tv") return null;
+  if (getPlayerSourceId() === "qissadub") return null;
+  return nextEpisodeOf(currentPlayer, currentPlayer.season, currentPlayer.episode);
+}
+
+// Keeps the watch header's always-visible button in step with the episode
+// that is playing. It says "Next Season" when the next episode starts a new
+// season, and hides when there is nothing after this one.
+function updateNextEpisodeButton() {
+  const btn = $("#watch-next-ep");
+  if (!btn) return;
+  const next = nextEpisodeTarget();
+  if (!next) {
+    btn.hidden = true;
+    return;
+  }
+  const text = $("#watch-next-ep-text");
+  const sub = $("#watch-next-ep-sub");
+  const newSeason = Number(next.season) !== Number(currentPlayer.season);
+  if (text) text.textContent = newSeason ? "Next Season" : "Next Episode";
+  if (sub) sub.textContent = `S${next.season} · E${next.episode}`;
+  btn.hidden = false;
+}
+
+// Moves the watch page to another episode of the same series. The progress
+// entry is rewritten for the new episode before the frame loads: leaving the
+// old episode's position in place made the heartbeat treat the new episode as
+// already minutes in, which could pop the outro prompt on its first tick.
 async function playNextEpisode(season, episode) {
   if (!currentPlayer) return;
+  const id = currentPlayer.id;
+  const type = currentPlayer.type;
   currentPlayer.season = season;
   currentPlayer.episode = episode;
-  markEpWatched(currentPlayer.id, season, episode);
-  injectPlayer(buildPlayerUrl(currentPlayer.type, currentPlayer.id, season, episode, 0));
+  markEpWatched(id, season, episode);
+
+  if (document.body.dataset.page === "watch") {
+    const store = getWatchStore();
+    const prev = store[String(id)] || {};
+    store[String(id)] = {
+      t: 0,
+      d: 0,
+      media_type: "tv",
+      season,
+      episode,
+      title: currentPlayer.title || prev.title,
+      poster_path: prev.poster_path || currentPlayer.poster_path,
+      backdrop_path: prev.backdrop_path || currentPlayer.backdrop_path,
+    };
+    localStorage.setItem(pKey(LS_PROGRESS), JSON.stringify(store));
+    scheduleCloudSync();
+    lastKnownPlayback = null;
+    realPlaybackPaused = false;
+
+    // The Turkish servers hold one named episode, so they have to be pointed
+    // at the new one before the frame is built.
+    if (PLAYER_SOURCES[getPlayerSourceId()]?.turkishOnly) await refreshQissaEpisode(season, episode);
+    setupDubRow();
+    showSourceLabel();
+    updateNextEpisodeButton();
+  }
+
+  const url = buildPlayerUrl(type, id, season, episode, 0);
+  if (!url) {
+    showToast(`${PLAYER_SOURCES[getPlayerSourceId()]?.label || "This server"} doesn't have this episode`);
+    return;
+  }
+  injectPlayer(url);
 }
 
 // Playback happens in its own full-tab page (watch.html) instead of an
@@ -3563,6 +3631,14 @@ async function initWatchPage() {
   // A dubbed episode isn't the Turkish episode this page was opened on.
   if (type === "tv" && getPlayerSourceId() !== "qissadub") markEpWatched(id, season, episode);
   injectPlayer(buildPlayerUrl(type, id, season, episode, startAt));
+  updateNextEpisodeButton();
+
+  // The header's "Next Episode" / "Next Season" button: always there for a
+  // TV show, so the next episode is one click away at any point.
+  $("#watch-next-ep")?.addEventListener("click", () => {
+    const next = nextEpisodeTarget();
+    if (next) playNextEpisode(next.season, next.episode);
+  });
 
   $("#watch-back")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -3663,6 +3739,7 @@ async function playEpisode(data, season, episode) {
     await refreshQissaEpisode(season, episode);
     setupDubRow();
     showSourceLabel();
+    updateNextEpisodeButton();
     injectPlayer(buildPlayerUrl("tv", data.id, season, episode, resumeSeconds));
   } else {
     openWatchTab("tv", data.id, season, episode);
@@ -6065,6 +6142,7 @@ function applyPlaybackUpdate({ id, mediaType, season, episode, currentTime, dura
         maybeShowNextEpisodePrompt(id, next.season, next.episode, {
           autoAdvance: !!source?.supportsEvents && !source?.hasInternalAutoNext,
         });
+        updateNextEpisodeButton();
       } else {
         // No next episode known (series finale, or episode counts unavailable) — nothing left to continue.
         delete store[id];
@@ -6151,6 +6229,7 @@ window.addEventListener("message", function (event) {
       if (currentPlayer.type === "tv" && msg.season && msg.episode) {
         currentPlayer.season = Number(msg.season);
         currentPlayer.episode = Number(msg.episode);
+        updateNextEpisodeButton();
       }
       return;
     }
