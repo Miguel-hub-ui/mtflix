@@ -9,13 +9,13 @@
       position: fixed; inset: 0; z-index: 2147483647;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 14px; padding: 24px; text-align: center;
-      background: #1a1a1a; color: #fff;
+      background: #050a13; color: #fff;
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     .offline-screen[hidden] { display: none; }
     .offline-screen svg { width: 96px; height: 96px; margin-bottom: 8px; }
     .offline-screen h1 { margin: 0; font-size: 1.4rem; font-weight: 700; }
-    .offline-screen p { margin: 0; max-width: 300px; color: #93b0b6; font-size: 0.95rem; line-height: 1.45; }
+    .offline-screen p { margin: 0; max-width: 300px; color: #93a3b8; font-size: 0.95rem; line-height: 1.45; }
     .offline-screen button {
       margin-top: 10px; padding: 11px 28px; border: 0; border-radius: 8px;
       background: #22d3ee; color: #0b1215; font: inherit; font-weight: 700; cursor: pointer;

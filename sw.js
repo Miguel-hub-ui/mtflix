@@ -1,4 +1,4 @@
-const CACHE_NAME = "mtflix-shell-v64";
+const CACHE_NAME = "mtflix-shell-v66";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -41,6 +41,14 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
+      .catch(() =>
+        // Offline: ignore the ?v= version on CSS/JS links so the cached copy
+        // is found, and use index.html only as a fallback for page loads --
+        // never as a stand-in for a missing style or script.
+        caches.match(req, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          return req.mode === "navigate" ? caches.match("./index.html") : Response.error();
+        })
+      )
   );
 });

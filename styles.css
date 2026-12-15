@@ -89,7 +89,7 @@ button { font-family: inherit; cursor: pointer; }
   transition: background 0.3s ease;
 }
 .navbar.scrolled {
-  background: rgba(10, 10, 16, 0.92);
+  background: rgba(5, 10, 19, 0.92);
   backdrop-filter: blur(12px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
@@ -326,7 +326,7 @@ button { font-family: inherit; cursor: pointer; }
   position: fixed;
   inset: 0;
   z-index: 240;
-  background: linear-gradient(to bottom, #0f3d47 0%, var(--bg) 100%);
+  background: radial-gradient(circle at 50% 12%, rgba(34, 211, 238, 0.14), var(--bg) 62%);
   display: grid;
   place-items: center;
   overflow-y: auto;
@@ -543,7 +543,7 @@ button { font-family: inherit; cursor: pointer; }
   padding: 0;
   border-radius: 20px;
   overflow: hidden;
-  background: #0c0c12;
+  background: var(--surface);
   cursor: pointer;
   translate: 0 0;
   transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.4s ease, translate 0.3s ease-out;
@@ -617,7 +617,7 @@ button { font-family: inherit; cursor: pointer; }
   position: absolute;
   inset: auto 0 0 0;
   padding: 12px 13px 10px;
-  background: linear-gradient(to top, rgba(4, 4, 8, 0.92) 15%, transparent);
+  background: linear-gradient(to top, rgba(5, 10, 19, 0.92) 15%, transparent);
 }
 .hero-deck-badge {
   display: inline-block;
@@ -699,7 +699,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: rgba(10, 10, 16, 0.45);
+  background: rgba(5, 10, 19, 0.45);
   color: #fff;
   backdrop-filter: blur(6px);
   opacity: 0;
@@ -709,7 +709,7 @@ button { font-family: inherit; cursor: pointer; }
 .hero-nav-prev { left: 16px; }
 .hero-nav-next { right: 16px; }
 .hero:hover .hero-nav { opacity: 1; }
-.hero-nav:hover { background: rgba(10, 10, 16, 0.8); }
+.hero-nav:hover { background: rgba(5, 10, 19, 0.8); }
 
 .rows {
   position: relative;
@@ -781,7 +781,7 @@ button { font-family: inherit; cursor: pointer; }
   z-index: 10;
   display: grid;
   place-items: center;
-  background: rgba(10, 10, 16, 0.55);
+  background: rgba(5, 10, 19, 0.55);
   color: #fff;
   opacity: 0;
   transition: opacity 0.25s, background 0.2s;
@@ -789,7 +789,7 @@ button { font-family: inherit; cursor: pointer; }
 .row-nav svg { width: 26px; height: 26px; }
 .row-nav.prev { left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
 .row-nav.next { right: 0; border-radius: var(--radius) 0 0 var(--radius); }
-.row-nav:hover { opacity: 1; background: rgba(10, 10, 16, 0.75); }
+.row-nav:hover { opacity: 1; background: rgba(5, 10, 19, 0.75); }
 .row-body:hover .row-nav { opacity: 0.85; }
 
 .card {
@@ -842,7 +842,7 @@ button { font-family: inherit; cursor: pointer; }
   position: absolute;
   top: 8px;
   left: 8px;
-  background: rgba(10, 10, 16, 0.75);
+  background: rgba(5, 10, 19, 0.75);
   backdrop-filter: blur(6px);
   color: #fff;
   font-size: 0.68rem;
@@ -861,7 +861,7 @@ button { font-family: inherit; cursor: pointer; }
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: rgba(10, 10, 16, 0.65);
+  background: rgba(5, 10, 19, 0.65);
   backdrop-filter: blur(6px);
   color: #fff;
   display: grid;
@@ -888,7 +888,7 @@ button { font-family: inherit; cursor: pointer; }
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: rgba(10, 10, 16, 0.65);
+  background: rgba(5, 10, 19, 0.65);
   backdrop-filter: blur(6px);
   color: #fff;
   font-size: 1.1rem;
@@ -1064,7 +1064,7 @@ button { font-family: inherit; cursor: pointer; }
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(4, 4, 8, 0.78);
+  background: rgba(5, 10, 19, 0.78);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
@@ -1107,7 +1107,7 @@ button { font-family: inherit; cursor: pointer; }
   height: 38px;
   border-radius: 50%;
   border: none;
-  background: rgba(10, 10, 16, 0.75);
+  background: rgba(5, 10, 19, 0.75);
   color: #fff;
   font-size: 1.05rem;
   display: grid;
@@ -1309,7 +1309,7 @@ body.watch-page {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: rgba(10, 10, 16, 0.75);
+  background: rgba(5, 10, 19, 0.75);
   color: #fff;
   display: grid;
   place-items: center;
@@ -1461,7 +1461,7 @@ body.watch-page {
   height: 24px;
   border-radius: 50%;
   border: 2px solid var(--bg);
-  background: rgba(10, 10, 16, 0.9);
+  background: rgba(5, 10, 19, 0.9);
   color: #fff;
   font-size: 0.65rem;
   display: grid;
@@ -1596,7 +1596,7 @@ body.watch-page {
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: radial-gradient(circle at 20% 10%, #0e2d33, var(--bg) 60%);
+  background: radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.12), var(--bg) 60%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1678,7 +1678,7 @@ body.watch-page {
   left: 18px;
   bottom: 18px;
   z-index: 500;
-  background: rgba(21, 21, 31, 0.92);
+  background: rgba(13, 22, 34, 0.92);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 7px 13px;
@@ -1737,7 +1737,7 @@ body.watch-page {
   object-fit: cover;
   border-radius: 8px;
   flex-shrink: 0;
-  background: #1e1e2b;
+  background: var(--surface-2);
 }
 .episode-info { flex: 1; min-width: 0; }
 .episode-num { color: var(--accent); font-weight: 800; font-size: 0.82rem; margin-bottom: 2px; }
@@ -1996,7 +1996,7 @@ body.watch-page {
   position: fixed;
   inset: 0;
   z-index: 260;
-  background: radial-gradient(circle at 50% 20%, #0e2d33, var(--bg) 65%);
+  background: radial-gradient(circle at 50% 20%, rgba(34, 211, 238, 0.12), var(--bg) 65%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2352,7 +2352,7 @@ body.watch-page {
   position: fixed;
   inset: 0;
   z-index: 260;
-  background: rgba(4, 4, 8, 0.85);
+  background: rgba(5, 10, 19, 0.85);
   backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
@@ -2472,7 +2472,7 @@ body.watch-page {
   position: fixed;
   inset: 0;
   z-index: 250;
-  background: rgba(4, 4, 8, 0.8);
+  background: rgba(5, 10, 19, 0.8);
   backdrop-filter: blur(10px);
   display: grid;
   place-items: center;
@@ -2750,7 +2750,7 @@ body.watch-page {
      (kept visible here, unlike before) showing which slide you're on. */
   .hero-nav { display: none; }
   .modal-hero { aspect-ratio: 4 / 3; }
-  .modal-overlay { backdrop-filter: none; background: rgba(4, 4, 8, 0.94); }
+  .modal-overlay { backdrop-filter: none; background: rgba(5, 10, 19, 0.94); }
   .cast-list { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   .person-modal-body { padding-top: 50px; }
   .person-head { gap: 12px; }
@@ -2773,7 +2773,7 @@ body.watch-page {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: #000;
+  background: radial-gradient(circle at 50% 45%, #0b2534 0%, var(--bg) 62%);
   cursor: pointer;
   transition: opacity 0.5s ease;
 }
@@ -2849,7 +2849,7 @@ body.intro-active { overflow: hidden; }
 .card-landscape {
   width: 320px;
   aspect-ratio: 16 / 9;
-  background: #101018;
+  background: var(--surface);
 }
 .card-landscape-img {
   width: 100%;
@@ -2859,8 +2859,8 @@ body.intro-active { overflow: hidden; }
 .card-landscape-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(4, 4, 8, 0.86) 0%, rgba(4, 4, 8, 0.4) 55%, rgba(4, 4, 8, 0.1) 100%),
-    linear-gradient(to top, rgba(4, 4, 8, 0.75), transparent 55%);
+  background: linear-gradient(90deg, rgba(5, 10, 19, 0.86) 0%, rgba(5, 10, 19, 0.4) 55%, rgba(5, 10, 19, 0.1) 100%),
+    linear-gradient(to top, rgba(5, 10, 19, 0.75), transparent 55%);
   pointer-events: none;
 }
 .card-landscape-info {
@@ -3007,9 +3007,9 @@ body.intro-active { overflow: hidden; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 8, 12, 0.96) 0%, rgba(8, 8, 12, 0.82) 38%, rgba(8, 8, 12, 0.45) 72%, rgba(8, 8, 12, 0.2) 100%),
-    radial-gradient(ellipse 70% 60% at 55% 45%, transparent 30%, rgba(8, 8, 12, 0.55) 100%),
-    linear-gradient(to top, var(--bg) 1%, rgba(8, 8, 12, 0.25) 26%, transparent 55%);
+    linear-gradient(90deg, rgba(5, 10, 19, 0.96) 0%, rgba(5, 10, 19, 0.82) 38%, rgba(5, 10, 19, 0.45) 72%, rgba(5, 10, 19, 0.2) 100%),
+    radial-gradient(ellipse 70% 60% at 55% 45%, transparent 30%, rgba(5, 10, 19, 0.55) 100%),
+    linear-gradient(to top, var(--bg) 1%, rgba(5, 10, 19, 0.25) 26%, transparent 55%);
 }
 /* Cards and words sit on top of that picture. */
 .hero-deck { z-index: 1; }
@@ -3142,7 +3142,7 @@ body.intro-active { overflow: hidden; }
   }
   .card-landscape-img { display: none; }
   .card-landscape-poster { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .card-landscape-shade { background: linear-gradient(to top, rgba(4, 4, 8, 0.62), transparent 55%); }
+  .card-landscape-shade {   background: linear-gradient(to top, rgba(5, 10, 19, 0.62), transparent 55%); }
   .card-landscape-play { top: auto; bottom: 8px; right: 8px; translate: 0 0; width: 28px; height: 28px; }
   .card-landscape-play svg { width: 13px; height: 13px; }
   .card-landscape .card-menu-btn { top: 6px; right: 6px; width: 24px; height: 24px; font-size: 0.9rem; }
