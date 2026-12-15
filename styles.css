@@ -326,7 +326,10 @@ button { font-family: inherit; cursor: pointer; }
   position: fixed;
   inset: 0;
   z-index: 240;
-  background: radial-gradient(circle at 50% 12%, rgba(34, 211, 238, 0.14), var(--bg) 62%);
+  background-color: var(--bg);
+  /* Glow layer over a solid base: the old single gradient started with a
+     see-through colour, so the page behind showed through the top. */
+  background-image: radial-gradient(circle at 50% 12%, rgba(34, 211, 238, 0.14), transparent 62%);
   display: grid;
   place-items: center;
   overflow-y: auto;
@@ -1596,7 +1599,8 @@ body.watch-page {
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.12), var(--bg) 60%);
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.12), transparent 60%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1996,7 +2000,8 @@ body.watch-page {
   position: fixed;
   inset: 0;
   z-index: 260;
-  background: radial-gradient(circle at 50% 20%, rgba(34, 211, 238, 0.12), var(--bg) 65%);
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 50% 20%, rgba(34, 211, 238, 0.12), transparent 65%);
   display: flex;
   align-items: center;
   justify-content: center;
