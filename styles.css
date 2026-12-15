@@ -3231,7 +3231,10 @@ body.intro-active { overflow: hidden; }
 @media (max-width: 720px) {
   html { font-size: 15px; }
   .navbar { padding: 10px 4% 6px; }
-  .hero-slide { padding: 106px 0 0; }
+  /* The bar on a phone is two lines (logo, then the search field), so the
+     fan needs more room above it than the one-line PC bar; 134px leaves a
+     clear gap under the search field. */
+  .hero-slide { padding: 152px 0 0; }
   .hero-deck { height: 200px; }
   .hero-copy-title { font-size: 1.3rem; }
   .hero-copy-meta { font-size: 0.72rem; }
