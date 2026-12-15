@@ -4684,11 +4684,14 @@ function refreshContinueWatchingRow() {
     return;
   }
   if (!cwSection) {
-    cwSection = buildRowSection({ id: "continue", titleKey: "row_continue" });
+    cwSection = buildRowSection({ id: "continue", titleKey: "row_continue", icon: "film" });
     rowsEl.insertBefore(cwSection, rowsEl.firstChild);
     wireRowArrows(cwSection);
   }
-  fillRow(cwSection, continueWatching, { removable: true });
+  // Same wide card as the first render (see renderRows): without `landscape`
+  // the row would swap back to the old tall poster card after the details
+  // panel closes.
+  fillRow(cwSection, continueWatching, { removable: true, landscape: true });
 }
 
 function pKey(key) {
