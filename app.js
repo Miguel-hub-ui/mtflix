@@ -2898,13 +2898,26 @@ function setFilter(filter) {
 async function buildHero() {
   const hero = $("#hero");
   try {
-    const data = await tmdb("/trending/all/day");
-    heroItems = data.results
-      .filter((r) => r.backdrop_path && (r.title || r.name))
-      .map((r) => normalizeItem(r))
-      // 15 = three full 5-card decks, so the carousel still has slides to
-      // rotate through (the old 3-card layout only needed 9).
-      .slice(0, 15);
+    // Turkish titles (original_language "tr") stay out of the top deck.
+    // Pull page by page until there are enough other titles for 3 decks.
+    const picked = [];
+    const seen = new Set();
+    for (let page = 1; page <= 3 && picked.length < 15; page++) {
+      const data = await tmdb("/trending/all/day", { page });
+      for (const r of data.results || []) {
+        if (r.original_language === "tr") continue;
+        if (!r.backdrop_path || !(r.title || r.name)) continue;
+        const key = `${r.media_type}_${r.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        picked.push(r);
+        if (picked.length >= 15) break;
+      }
+      if (!data.results || page >= (data.total_pages || 1)) break;
+    }
+    // 15 = three full 5-card decks, so the carousel still has slides to
+    // rotate through (the old 3-card layout only needed 9).
+    heroItems = picked.map((r) => normalizeItem(r));
     if (!heroItems.length) return;
 
     heroGroups = [];
