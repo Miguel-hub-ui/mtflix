@@ -2898,14 +2898,20 @@ function setFilter(filter) {
 async function buildHero() {
   const hero = $("#hero");
   try {
-    // Turkish titles (original_language "tr") stay out of the top deck.
+    // Turkish and Arabic titles (original_language "tr" / "ar", or an
+    // Arabic-script title) stay out of the top deck.
     // Pull page by page until there are enough other titles for 3 decks.
     const picked = [];
     const seen = new Set();
+    const ARABIC_SCRIPT = /[\u0600-\u06ff]/;
+    const skipLang = (r) =>
+      r.original_language === "tr" ||
+      r.original_language === "ar" ||
+      ARABIC_SCRIPT.test(r.title || r.name || r.original_title || r.original_name || "");
     for (let page = 1; page <= 3 && picked.length < 15; page++) {
       const data = await tmdb("/trending/all/day", { page });
       for (const r of data.results || []) {
-        if (r.original_language === "tr") continue;
+        if (skipLang(r)) continue;
         if (!r.backdrop_path || !(r.title || r.name)) continue;
         const key = `${r.media_type}_${r.id}`;
         if (seen.has(key)) continue;

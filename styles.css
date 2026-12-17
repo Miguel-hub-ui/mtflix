@@ -216,6 +216,9 @@ button { font-family: inherit; cursor: pointer; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Phone copy of the Download link. Hidden on PC; shown in the phone header
+   next to the avatar (see the phone navbar block further down). */
+.nav-download-mobile { display: none; }
 
 .nav-burger {
   display: none;
@@ -3055,7 +3058,21 @@ body.intro-active { overflow: hidden; }
      underneath. */
   .navbar { flex-wrap: wrap; gap: 6px 10px; padding: 12px 4% 8px; }
   .nav-search { order: 3; flex: 1 0 100%; padding: 10px 16px; }
-  .avatar-wrap { order: 2; margin-left: auto; flex-shrink: 0; }
+  /* Same red, bold, underlined Download link as the PC nav, tucked next to
+     the avatar on the logo line. */
+  .nav-download-mobile {
+    display: inline-block;
+    order: 2;
+    margin-left: auto;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #e50914;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .avatar-wrap { order: 2; flex-shrink: 0; }
   .search-suggest { left: 0; right: 0; width: auto; }
 
   /* Banner: the fan of cards, then the name, the score line and the two
