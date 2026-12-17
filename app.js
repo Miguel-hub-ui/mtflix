@@ -4598,10 +4598,9 @@ async function openDetail(type, id, autoplayTrailer) {
   });
 
   $("#start-over")?.addEventListener("click", () => {
-    if (type === "tv") {
-      currentPlayer.season = 1;
-      currentPlayer.episode = 1;
-    }
+    // Start over restarts the episode last watched from 0: for a TV show it
+    // keeps the saved season/episode instead of jumping back to season 1,
+    // episode 1 and replaying the whole series.
     showToast(`${t("toast_start_over")} — "${title}"`);
     startPlayback(type, data.id, currentPlayer.season, currentPlayer.episode, { reset: true });
   });
