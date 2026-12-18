@@ -3782,7 +3782,7 @@ async function initWatchPage() {
     if (seasonsForPicker.length && episodesSection && seasonSelect) {
       episodesSection.classList.remove("hidden");
       seasonSelect.innerHTML = seasonsForPicker
-        .map((s) => `<option value="${s.season_number}">${escapeHtml(s.name)}</option>`)
+        .map((s) => `<option value="${s.season_number}">${escapeHtml(seasonOptionLabel(s))}</option>`)
         .join("");
       const hasCurrentSeason = seasonsForPicker.some((s) => s.season_number === season);
       const initialSeason = hasCurrentSeason ? season : seasonsForPicker[0].season_number;
@@ -3828,6 +3828,17 @@ async function initWatchPage() {
   });
 }
 
+
+// TMDB sometimes names a season by its part (for example "Part 3" for season
+// 2), which makes the season list look like a season is missing. Add the
+// season number so the list clearly shows every season, like
+// "Season 1", "Season 2 · Part 3", "Season 3 · Part 4".
+function seasonOptionLabel(s) {
+  const plain = `Season ${Number(s.season_number)}`;
+  const name = (s.name || "").trim();
+  if (!name || name.toLowerCase() === plain.toLowerCase()) return plain;
+  return `${plain} · ${name}`;
+}
 
 async function loadSeasonEpisodes(data, seasonNumber) {
   const list = $("#episodes-list");
@@ -4540,7 +4551,7 @@ async function openDetail(type, id, autoplayTrailer) {
                <div class="episodes-season-row">
                  <span>Season</span>
                  <select id="episodes-season-select">
-                   ${seasonsForPicker.map((s) => `<option value="${s.season_number}">${escapeHtml(s.name)}</option>`).join("")}
+                   ${seasonsForPicker.map((s) => `<option value="${s.season_number}">${escapeHtml(seasonOptionLabel(s))}</option>`).join("")}
                  </select>
                </div>
                <div class="episodes-list" id="episodes-list">${skeletonRow(4)}</div>`
