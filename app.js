@@ -2147,7 +2147,10 @@ function landscapeCardHTML(item, opts = {}) {
     : `${item.remainingMin}m left`;
   const sub =
     item.media_type === "tv" && item.episode
-      ? `S${item.season || 1} · E${item.episode}${pct ? ` · ${pct}%` : ""}`
+      ? (() => {
+          const shown = displayEpisode(item.id, item.season || 1, item.episode);
+          return `S${shown.season} · E${shown.episode}${pct ? ` · ${pct}%` : ""}`;
+        })()
       : left || (pct ? `${pct}% watched` : "Continue");
   const menu = opts.removable
     ? `<button class="card-menu-btn" data-remove-continue-id="${item.id}" aria-label="More options" aria-haspopup="true">⋮</button>`
@@ -2173,7 +2176,8 @@ function landscapeCardHTML(item, opts = {}) {
 
 function cardHTML(item, opts = {}) {
   if (opts.landscape) return landscapeCardHTML(item, opts);
-  const epBadge = item.episode ? `<div class="card-ep-badge">S${item.season || 1} · E${item.episode}</div>` : "";
+  const shownCardEp = item.episode ? displayEpisode(item.id, item.season || 1, item.episode) : null;
+  const epBadge = shownCardEp ? `<div class="card-ep-badge">S${shownCardEp.season} · E${shownCardEp.episode}</div>` : "";
   const menu = opts.removable
     ? `<button class="card-menu-btn" data-remove-continue-id="${item.id}" aria-label="More options" aria-haspopup="true">⋮</button>`
     : "";
@@ -3570,6 +3574,10 @@ function showNextEpisodeCountdown(season, episode, { autoAdvance = false } = {})
   if (!heroArea) return;
   heroArea.querySelector("#next-ep-prompt")?.remove();
   clearInterval(nextEpEndTimer);
+  const shownNext = currentPlayer ? displayEpisode(currentPlayer.id, season, episode) : { season, episode };
+  const shownNow = currentPlayer
+    ? displayEpisode(currentPlayer.id, currentPlayer.season, currentPlayer.episode)
+    : shownNext;
 
   const wrap = document.createElement("div");
   wrap.className = autoAdvance ? "next-ep-prompt" : "next-ep-prompt manual";
@@ -3580,8 +3588,8 @@ function showNextEpisodeCountdown(season, episode, { autoAdvance = false } = {})
       ${autoAdvance ? `<span class="next-ep-fill" id="next-ep-fill"></span>` : ""}
       <span class="next-ep-content">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        ${currentPlayer && Number(currentPlayer.season) !== Number(season) ? "Next Season" : "Next Episode"}
-        <small>S${season} · E${episode}</small>
+        ${shownNow.season !== shownNext.season ? "Next Season" : "Next Episode"}
+        <small>S${shownNext.season} · E${shownNext.episode}</small>
       </span>
     </button>`;
   heroArea.appendChild(wrap);
@@ -3776,21 +3784,21 @@ async function initWatchPage() {
   if (reset) removeContinueWatchingCard(id);
 
   if (type === "tv") {
-    const seasonsForPicker = (data.seasons || []).filter((s) => s.season_number > 0 && s.episode_count > 0);
+    const seasonsForPicker = pickerSeasons(data);
     const episodesSection = $("#watch-episodes");
     const seasonSelect = $("#episodes-season-select");
     if (seasonsForPicker.length && episodesSection && seasonSelect) {
       episodesSection.classList.remove("hidden");
       seasonSelect.innerHTML = seasonsForPicker
-        .map((s) => `<option value="${s.season_number}">${escapeHtml(seasonOptionLabel(s))}</option>`)
+        .map((s, i) => `<option value="${i}">${escapeHtml(s.label)}</option>`)
         .join("");
-      const hasCurrentSeason = seasonsForPicker.some((s) => s.season_number === season);
-      const initialSeason = hasCurrentSeason ? season : seasonsForPicker[0].season_number;
+      const initialSeason = pickerIndexFor(seasonsForPicker, season, episode);
+
       seasonSelect.value = String(initialSeason);
       seasonSelect.addEventListener("change", (e) => {
-        loadSeasonEpisodes(data, Number(e.target.value));
+        loadSeasonEpisodes(data, seasonsForPicker[Number(e.target.value)]);
       });
-      loadSeasonEpisodes(data, initialSeason);
+      loadSeasonEpisodes(data, seasonsForPicker[initialSeason]);
     }
   }
 
@@ -3830,9 +3838,7 @@ async function initWatchPage() {
 
 
 // TMDB sometimes names a season by its part (for example "Part 3" for season
-// 2), which makes the season list look like a season is missing. Add the
-// season number so the list clearly shows every season, like
-// "Season 1", "Season 2 · Part 3", "Season 3 · Part 4".
+// 2), so add the season number to keep the list clear.
 function seasonOptionLabel(s) {
   const plain = `Season ${Number(s.season_number)}`;
   const name = (s.name || "").trim();
@@ -3840,9 +3846,92 @@ function seasonOptionLabel(s) {
   return `${plain} · ${name}`;
 }
 
-async function loadSeasonEpisodes(data, seasonNumber) {
+// Some shows put two released parts inside one TMDB season. Lupin (96677)
+// keeps Part 1 and Part 2 in TMDB season 1 (episodes 1-5 and 6-10), but IMDb
+// and viewers count them as Season 1 and Season 2. Each entry lists the
+// episode ranges of one TMDB season that the site shows as separate seasons.
+// Playback, progress and watched marks keep the real TMDB season/episode
+// numbers, because the video sources use those.
+const SEASON_PARTS = {
+  96677: { 1: [[1, 5], [6, 10]] },
+};
+
+// How many extra seasons the split adds before this TMDB season.
+function splitSeasonOffset(id, tmdbSeason) {
+  const parts = SEASON_PARTS[id];
+  if (!parts) return 0;
+  let extra = 0;
+  Object.keys(parts).forEach((key) => {
+    if (Number(key) < Number(tmdbSeason)) extra += parts[key].length - 1;
+  });
+  return extra;
+}
+
+// The season and episode numbers the site shows for a TMDB pair.
+function displayEpisode(id, tmdbSeason, episode) {
+  const s = Number(tmdbSeason) || 1;
+  const e = Number(episode) || 1;
+  const parts = SEASON_PARTS[id];
+  const start = s + splitSeasonOffset(id, s);
+  const list = parts && parts[s];
+  if (!list) return { season: start, episode: e };
+  let index = 0;
+  list.forEach(([from], i) => {
+    if (e >= from) index = i;
+  });
+  const [from, to] = list[index];
+  return { season: start + index, episode: Math.min(Math.max(e - from + 1, 1), to - from + 1) };
+}
+
+// The season picker entries for a show: { label, tmdbSeason, from, to }.
+function pickerSeasons(data) {
+  const seasons = (data.seasons || []).filter((s) => s.season_number > 0 && s.episode_count > 0);
+  if (!SEASON_PARTS[data.id]) {
+    return seasons.map((s) => ({
+      label: seasonOptionLabel(s),
+      tmdbSeason: s.season_number,
+      from: 1,
+      to: s.episode_count,
+    }));
+  }
+  const rows = [];
+  seasons.forEach((s) => {
+    const list = SEASON_PARTS[data.id][s.season_number];
+    if (!list) {
+      rows.push({
+        label: `Season ${displayEpisode(data.id, s.season_number, 1).season}`,
+        tmdbSeason: s.season_number,
+        from: 1,
+        to: s.episode_count,
+      });
+      return;
+    }
+    list.forEach(([from, to]) => {
+      rows.push({
+        label: `Season ${displayEpisode(data.id, s.season_number, from).season}`,
+        tmdbSeason: s.season_number,
+        from,
+        to,
+      });
+    });
+  });
+  return rows;
+}
+
+// The picker row that holds a saved TMDB season/episode pair.
+function pickerIndexFor(rows, tmdbSeason, episode) {
+  const s = Number(tmdbSeason);
+  const e = Number(episode) || 1;
+  const exact = rows.findIndex((r) => r.tmdbSeason === s && e >= r.from && e <= r.to);
+  if (exact >= 0) return exact;
+  const sameSeason = rows.findIndex((r) => r.tmdbSeason === s);
+  return sameSeason >= 0 ? sameSeason : 0;
+}
+
+async function loadSeasonEpisodes(data, part) {
   const list = $("#episodes-list");
   if (!list) return;
+  const seasonNumber = part.tmdbSeason;
   list.innerHTML = skeletonRow(4);
 
   let seasonData;
@@ -3853,17 +3942,20 @@ async function loadSeasonEpisodes(data, seasonNumber) {
     return;
   }
 
-  const episodes = seasonData.episodes || [];
+  const episodes = (seasonData.episodes || []).filter(
+    (ep) => ep.episode_number >= part.from && ep.episode_number <= part.to
+  );
 
   list.innerHTML = episodes
     .map((ep) => {
       const watched = isEpWatched(data.id, seasonNumber, ep.episode_number);
+      const shownNumber = ep.episode_number - part.from + 1;
       return `
       <div class="episode-row" data-ep="${ep.episode_number}" role="button" tabindex="0">
         <img class="episode-thumb" loading="lazy" src="${img(ep.still_path, "w300")}" alt="" onerror="this.onerror=null;this.src=placeholderImage('No Image');" />
         <div class="episode-info">
-          <div class="episode-num">${String(ep.episode_number).padStart(2, "0")}</div>
-          <div class="episode-title">${escapeHtml(ep.name || `Episode ${ep.episode_number}`)}</div>
+          <div class="episode-num">${String(shownNumber).padStart(2, "0")}</div>
+          <div class="episode-title">${escapeHtml(ep.name || `Episode ${shownNumber}`)}</div>
           <div class="episode-desc">${escapeHtml(ep.overview || "No description available.")}</div>
         </div>
         <span class="episode-play" aria-hidden="true">›</span>
@@ -4475,10 +4567,11 @@ async function openDetail(type, id, autoplayTrailer) {
     type === "tv" && watch.t > 30
       ? nextEpisodeOf(currentPlayer, watch.season || 1, watch.episode || 1)
       : null;
+  const nextEpShown = nextEpisode ? displayEpisode(data.id, nextEpisode.season, nextEpisode.episode) : null;
   const trackNow = getTrack(data.id);
   const canStream = hasPlayer();
   const seasonsForPicker =
-    type === "tv" ? (data.seasons || []).filter((s) => s.season_number > 0 && s.episode_count > 0) : [];
+    type === "tv" ? pickerSeasons(data) : [];
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
   overlay.id = "modal-overlay";
@@ -4510,7 +4603,7 @@ async function openDetail(type, id, autoplayTrailer) {
           }
           ${
             canStream && nextEpisode
-              ? `<button class="btn btn-ghost" id="play-next-ep"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8z"/><path d="M17 4h2v16h-2z"/></svg>${nextEpisode.season !== currentPlayer.season ? "Next Season" : "Next Episode"} · S${nextEpisode.season} E${nextEpisode.episode}</button>`
+              ? `<button class="btn btn-ghost" id="play-next-ep"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8z"/><path d="M17 4h2v16h-2z"/></svg>${nextEpShown.season !== displayEpisode(data.id, currentPlayer.season, currentPlayer.episode).season ? "Next Season" : "Next Episode"} · S${nextEpShown.season} E${nextEpShown.episode}</button>`
               : ""
           }
           ${
@@ -4551,7 +4644,7 @@ async function openDetail(type, id, autoplayTrailer) {
                <div class="episodes-season-row">
                  <span>Season</span>
                  <select id="episodes-season-select">
-                   ${seasonsForPicker.map((s) => `<option value="${s.season_number}">${escapeHtml(seasonOptionLabel(s))}</option>`).join("")}
+                   ${seasonsForPicker.map((s, i) => `<option value="${i}">${escapeHtml(s.label)}</option>`).join("")}
                  </select>
                </div>
                <div class="episodes-list" id="episodes-list">${skeletonRow(4)}</div>`
@@ -4617,15 +4710,15 @@ async function openDetail(type, id, autoplayTrailer) {
   });
 
   if (type === "tv" && seasonsForPicker.length) {
-    const lastWatchedSeason = resumeWatch.season;
-    const hasLastWatchedSeason = seasonsForPicker.some((s) => s.season_number === lastWatchedSeason);
-    const initialSeason = hasLastWatchedSeason ? lastWatchedSeason : seasonsForPicker[0].season_number;
+    const initialSeason = pickerIndexFor(seasonsForPicker, resumeWatch.season, resumeWatch.episode);
+
+
     const seasonSelect = $("#episodes-season-select");
     seasonSelect.value = String(initialSeason);
     seasonSelect.addEventListener("change", (e) => {
-      loadSeasonEpisodes(data, Number(e.target.value));
+      loadSeasonEpisodes(data, seasonsForPicker[Number(e.target.value)]);
     });
-    loadSeasonEpisodes(data, initialSeason);
+    loadSeasonEpisodes(data, seasonsForPicker[initialSeason]);
   }
 
   const trailerBtn = $("#play-trailer");
