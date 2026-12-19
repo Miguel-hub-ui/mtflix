@@ -3718,7 +3718,12 @@ function openWatchTab(type, id, season, episode, { reset = false } = {}) {
   if (document.body.dataset.page !== "watch") {
     sessionStorage.setItem("mtflix_scroll", String(window.scrollY));
   }
-  location.href = `watch.html?${params.toString()}`;
+  // Opened from the details page: replace the details entry in history with
+  // the player, so Back from a movie (or the browser's back) lands on Home
+  // again instead of the same movie's info page.
+  const target = `watch.html?${params.toString()}`;
+  if (document.body.dataset.page === "detail") location.replace(target);
+  else location.href = target;
 }
 
 async function initDetailPage() {
