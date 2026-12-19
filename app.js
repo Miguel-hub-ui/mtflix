@@ -5442,6 +5442,8 @@ function applyUserChrome(user) {
   const isGuest = user.id === "guest";
   $("#menu-manage")?.classList.toggle("hidden", isGuest);
   $("#menu-switch")?.classList.toggle("hidden", isGuest);
+  // Guests don't get the Install App option in the profile menu.
+  $("#menu-install")?.classList.toggle("hidden", isGuest);
   $("#menu-admin")?.classList.toggle("hidden", !isAdmin(user.email));
   const signoutBtn = $("#menu-signout");
   if (signoutBtn) {
