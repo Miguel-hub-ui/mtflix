@@ -5554,6 +5554,8 @@ function applyUserChrome(user) {
   if (signoutBtn) {
     signoutBtn.dataset.i18n = isGuest ? "auth_in" : "menu_signout";
     signoutBtn.textContent = t(signoutBtn.dataset.i18n);
+    // Red only for Sign Out; the guest's Sign In keeps the normal colour.
+    signoutBtn.classList.toggle("guest-link-btn", isGuest);
   }
 }
 

@@ -2126,7 +2126,9 @@ body.watch-page {
   cursor: pointer;
 }
 .avatar-menu button:hover { background: var(--surface-2); color: #fff; }
+#menu-signout:not(.guest-link-btn) { color: #ff5b63; font-weight: 600; }
 #menu-signout:hover { background: rgba(229, 9, 20, 0.3); }
+#menu-signout:not(.guest-link-btn):hover { color: #ff7b82; }
 
 .auth-screen {
   position: fixed;
