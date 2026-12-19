@@ -14,7 +14,10 @@
   // and the markers below are still around.
   const navType = performance.getEntriesByType?.("navigation")[0]?.type;
   const cameFromWatch = /\/watch\.html/.test(document.referrer);
-  const freshLaunch = navType === "navigate" && !cameFromWatch;
+  // Back from the details tab (opened in a new tab) is also a return into
+  // the app, not a fresh launch: skip the intro and the profile gate.
+  const cameFromDetail = /\/detail\.html/.test(document.referrer);
+  const freshLaunch = navType === "navigate" && !cameFromWatch && !cameFromDetail;
   const returningFromWatch =
     !freshLaunch &&
     (sessionStorage.getItem("mtflix_returning") === "1" ||
@@ -4515,6 +4518,11 @@ function openDetail(type, id, autoplayTrailer) {
     renderDetail(mediaType, id, autoplayTrailer);
     return;
   }
+  // Mark the session so the details tab's Back link lands on Home directly
+  // (no intro splash, no "Who's watching?" gate) instead of looking like the
+  // app restarted.
+  sessionStorage.setItem("mtflix_returning", "1");
+  localStorage.setItem("mtflix_returning_at", String(Date.now()));
   const url = `detail.html?type=${mediaType}&id=${encodeURIComponent(id)}`;
   window.open(url, "_blank", "noopener");
 }
