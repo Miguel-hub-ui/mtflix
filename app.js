@@ -5549,8 +5549,6 @@ function applyUserChrome(user) {
   const isGuest = user.id === "guest";
   $("#menu-manage")?.classList.toggle("hidden", isGuest);
   $("#menu-switch")?.classList.toggle("hidden", isGuest);
-  // Guests don't get the Install App option in the profile menu.
-  $("#menu-install")?.classList.toggle("hidden", isGuest);
   $("#menu-admin")?.classList.toggle("hidden", !isAdmin(user.email));
   const signoutBtn = $("#menu-signout");
   if (signoutBtn) {
@@ -5583,10 +5581,6 @@ function wireAvatarMenu() {
   $("#menu-admin")?.addEventListener("click", () => {
     $("#avatar-menu").classList.add("hidden");
     openAdminDashboard();
-  });
-  $("#menu-install")?.addEventListener("click", () => {
-    $("#avatar-menu").classList.add("hidden");
-    triggerInstall();
   });
   $("#settings-close").addEventListener("click", () => {
     closeSettings();
@@ -6280,26 +6274,6 @@ function showToast(msg) {
   setTimeout(() => toast.remove(), 2600);
 }
 
-// --- Install as an app -----------------------------------------------------
-// The browser-native "Add to Home Screen"/PWA install prompt reports success
-// (fires `appinstalled`) even when the OS never actually creates a working
-// icon — most commonly on Android devices without full Google Play services,
-// and inconsistently across iOS versions. Sending everyone to download.html's
-// real APK / Windows installer / Safari steps is the one path that reliably
-// works everywhere.
-function isStandaloneApp() {
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-}
-
-function setupInstallPrompt() {
-  if (isStandaloneApp()) return;
-  $("#menu-install")?.classList.remove("hidden");
-}
-
-function triggerInstall() {
-  window.open("download.html", "_blank", "noopener");
-}
-
 let suggestToken = 0;
 
 function setupSearch() {
@@ -6913,7 +6887,6 @@ window.addEventListener("load", () => {
   wireProfileGate();
   wireAuth();
   wireAvatarMenu();
-  setupInstallPrompt();
   initAuth();
   initEmailDelivery();
   if ("serviceWorker" in navigator) {
