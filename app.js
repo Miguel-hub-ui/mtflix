@@ -5655,7 +5655,6 @@ function renderSettings(section) {
   else if (sec === "language") renderLanguageSettings(content);
   else if (sec === "activity") renderActivitySettings(content);
   else if (sec === "notifications") renderNotificationSettings(content);
-  else if (sec === "devices") renderDevicesSettings(content);
   else if (sec === "data") renderDataSettings(content);
   else if (sec === "privacy") renderPrivacySettings(content);
   else if (sec === "about") renderAboutSettings(content);
@@ -5703,7 +5702,6 @@ function renderSettingsHome(content) {
       rows: [
         { sec: "language", icon: "globe", title: "Language & display", desc: "Language used throughout MTFlix" },
         { sec: "notifications", icon: "bell", title: "Notifications", desc: "New episodes, reminders and alerts" },
-        { sec: "devices", icon: "tv", title: "Devices", desc: "Where your account is used" },
       ],
     },
     {
@@ -5900,65 +5898,7 @@ function renderNotificationSettings(content) {
   });
 }
 
-async function renderDevicesSettings(content) {
-  const me = activeProfile();
-  const thisName = getDeviceName();
-  content.innerHTML = `
-    <div class="settings-head">
-      <h3 class="settings-h3">Devices</h3>
-      <p class="settings-sub">Where this account is being used right now.</p>
-    </div>
-    <div class="setting-row">
-      <div class="setting-text">
-        <div class="setting-name">${escapeHtml(thisName)}</div>
-        <div class="setting-desc">This device${me?.name ? ` \u00b7 signed in as \u201c${escapeHtml(me.name)}\u201d` : ""}</div>
-      </div>
-      <span class="settings-badge">Active</span>
-    </div>
-    <div id="devices-list"><div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Checking other devices\u2026</p></div></div>`;
-  const list = $("#devices-list");
-  const uid = getAuthUserId();
-  if (!uid || uid === "guest") {
-    list.innerHTML = `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Guests are only on this device. Sign in to see your devices.</p></div>`;
-    return;
-  }
-  let locks = {};
-  try {
-    const snap = await db.collection("users").doc(uid).get();
-    locks = (snap.exists && snap.data().profileLocks) || {};
-  } catch {
-    list.innerHTML = `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Couldn\u2019t load devices. Check your connection.</p></div>`;
-    return;
-  }
-  const profiles = getProfiles();
-  const myDevice = getDeviceId();
-  const rows = Object.entries(locks)
-    .filter(([, l]) => l && l.device && l.at && l.device !== myDevice)
-    .map(([pid, l]) => ({
-      profile: profiles.find((p) => p.id === pid)?.name || "Profile",
-      device: l.name || "Unknown device",
-      activeNow: Date.now() - l.at < PROFILE_LOCK_TTL,
-      at: l.at,
-    }))
-    .filter((r) => r.activeNow || Date.now() - r.at < 7 * 24 * 60 * 60 * 1000)
-    .sort((a, b) => b.at - a.at);
-  if (!rows.length) {
-    list.innerHTML = `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">No other devices are using your profiles.</p></div>`;
-    return;
-  }
-  list.innerHTML = rows
-    .map(
-      (r) => `
-    <div class="setting-row">
-      <div class="setting-text">
-        <div class="setting-name">${escapeHtml(r.device)}</div>
-        <div class="setting-desc">Profile \u201c${escapeHtml(r.profile)}\u201d \u00b7 ${r.activeNow ? "in use now" : `last active ${escapeHtml(formatLastSeen(r.at))}`}</div>
-      </div>
-      <span class="settings-badge">${r.activeNow ? "Active" : "Idle"}</span>
-    </div>`
-    )
-    .join("");
-}
+
 
 
 function renderDataSettings(content) {
