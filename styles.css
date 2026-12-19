@@ -2208,6 +2208,17 @@ body.watch-page {
   transition: background 0.2s, color 0.2s;
 }
 .auth-tabs button.active { background: var(--accent); color: #fff; }
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid rgba(6, 32, 36, 0.25);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+.auth-screen .btn[disabled] { opacity: 0.85; cursor: default; }
 .auth-title {
   font-size: 1.15rem;
   font-weight: 800;

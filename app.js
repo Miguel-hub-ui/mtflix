@@ -5151,14 +5151,50 @@ function initAuth() {
   });
 }
 
+// Small spinner on the Sign In / Create Account button while the request
+// runs. Kept on screen for at least a moment so it reads as a short loading
+// step instead of flashing by.
+function setAuthButtonLoading(form, loading) {
+  const btn = $(`#form-${form} button[type="submit"]`);
+  if (!btn) return;
+  if (loading) {
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+    btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${form === "signup" ? "Creating account…" : "Signing in…"}`;
+  } else {
+    btn.disabled = false;
+    btn.classList.remove("is-loading");
+    if (btn.dataset.label) btn.textContent = btn.dataset.label;
+  }
+}
+
+async function submitAuthForm(form, fn) {
+  const btn = $(`#form-${form} button[type="submit"]`);
+  if (btn?.disabled) return;
+  setAuthButtonLoading(form, true);
+  const started = Date.now();
+  let valid = true;
+  try {
+    const res = await fn();
+    if (res === false) valid = false;
+  } finally {
+    if (valid) {
+      const wait = Math.max(0, 650 - (Date.now() - started));
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+    }
+    setAuthButtonLoading(form, false);
+  }
+}
+
 function wireAuth() {
   $("#form-signin").addEventListener("submit", (e) => {
     e.preventDefault();
-    handleSignIn();
+    submitAuthForm("signin", handleSignIn);
   });
   $("#form-signup").addEventListener("submit", (e) => {
     e.preventDefault();
-    handleSignUp();
+    submitAuthForm("signup", handleSignUp);
   });
   $("#guest-btn").addEventListener("click", continueAsGuest);
   $("#forgot-pass-btn").addEventListener("click", handleForgotPassword);
@@ -5277,7 +5313,7 @@ async function handleSignIn() {
   const remember = $("#signin-remember")?.checked !== false;
   if (!email || !pass) {
     authError("signin", "Please enter your email and password.");
-    return;
+    return false;
   }
   try {
     await auth.setPersistence(
@@ -5295,10 +5331,22 @@ async function handleSignUp() {
   const email = $("#signup-email").value.trim().toLowerCase();
   const pass = $("#signup-pass").value;
   const confirm = $("#signup-confirm").value;
-  if (!name) return authError("signup", "Please enter a display name.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authError("signup", "Please enter a valid email address.");
-  if (pass.length < 6) return authError("signup", "Password must be at least 6 characters.");
-  if (pass !== confirm) return authError("signup", "Passwords do not match.");
+  if (!name) {
+    authError("signup", "Please enter a display name.");
+    return false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    authError("signup", "Please enter a valid email address.");
+    return false;
+  }
+  if (pass.length < 6) {
+    authError("signup", "Password must be at least 6 characters.");
+    return false;
+  }
+  if (pass !== confirm) {
+    authError("signup", "Passwords do not match.");
+    return false;
+  }
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, pass);
     await cred.user.updateProfile({ displayName: name });
