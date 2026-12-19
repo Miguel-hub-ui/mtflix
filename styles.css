@@ -1135,7 +1135,45 @@ button { font-family: inherit; cursor: pointer; }
   touch-action: manipulation;
 }
 /* ---------- Full-page details (detail.html) ---------- */
-.detail-shell { max-width: 1000px; }
+body.watch-page.detail-page {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 560px at 50% -10%, rgba(34, 211, 238, 0.14), transparent 65%),
+    linear-gradient(180deg, #081120 0%, var(--bg) 46%, var(--bg) 100%);
+  background-attachment: fixed;
+}
+body.detail-page .detail-shell {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+/* Floating glass back button over the backdrop, in the top-left corner. */
+body.detail-page #detail-back {
+  position: fixed;
+  top: 18px;
+  left: 20px;
+  z-index: 60;
+  margin: 0;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  background: rgba(8, 14, 24, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.2s, border-color 0.2s;
+}
+body.detail-page #detail-back:hover {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: rgba(34, 211, 238, 0.55);
+  text-decoration: none;
+}
+html.is-app body.detail-page #detail-back {
+  top: calc(18px + env(safe-area-inset-top, 0px));
+}
 body.detail-page .modal-overlay.detail-page-overlay {
   position: static;
   inset: auto;
@@ -1145,14 +1183,86 @@ body.detail-page .modal-overlay.detail-page-overlay {
   display: block;
   padding: 0;
   animation: none;
+  min-height: 100vh;
 }
 body.detail-page .detail-page-overlay .modal {
   width: 100%;
+  max-width: none;
   max-height: none;
   overflow: visible;
   animation: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
-body.detail-page .detail-page-overlay .modal-body { padding-bottom: 36px; }
+/* Full-bleed backdrop with the title sitting over its faded bottom edge. */
+body.detail-page .detail-page-overlay .modal-hero {
+  width: 100%;
+  aspect-ratio: auto;
+  height: min(60vh, 560px);
+  min-height: 300px;
+  background-position: center 28%;
+}
+body.detail-page .detail-page-overlay .modal-hero::after {
+  background:
+    linear-gradient(to top, var(--bg) 2%, rgba(5, 10, 19, 0.6) 34%, rgba(5, 10, 19, 0.05) 80%),
+    linear-gradient(to right, rgba(5, 10, 19, 0.55), transparent 58%);
+}
+body.detail-page .detail-page-overlay .modal-body {
+  position: relative;
+  z-index: 2;
+  max-width: 1040px;
+  margin: -172px auto 0;
+  padding: 0 28px 64px;
+}
+body.detail-page .detail-page-overlay .modal-title {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  letter-spacing: -0.01em;
+}
+body.detail-page .detail-page-overlay .modal-tagline { font-size: 1rem; margin-top: 8px; }
+body.detail-page .detail-page-overlay .modal-facts { margin-top: 14px; color: #dbe2ec; }
+body.detail-page .detail-page-overlay .modal-actions { margin-top: 22px; gap: 12px; }
+body.detail-page .detail-page-overlay .modal-actions .btn {
+  padding: 12px 26px;
+  border-radius: 999px;
+}
+body.detail-page .detail-page-overlay #play-now {
+  box-shadow: 0 10px 30px rgba(34, 211, 238, 0.3);
+}
+body.detail-page .detail-page-overlay .modal-actions .btn-ghost {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body.detail-page .detail-page-overlay .modal-actions .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+body.detail-page .detail-page-overlay .genre-pill {
+  background: rgba(34, 211, 238, 0.1);
+  border-color: rgba(34, 211, 238, 0.28);
+  color: #cfeff7;
+}
+body.detail-page .detail-page-overlay .modal-section-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 38px 0 14px;
+}
+body.detail-page .detail-page-overlay .modal-body > p {
+  max-width: 76ch;
+  color: #cbd5e3 !important;
+  font-size: 0.98rem !important;
+}
+body.detail-page .detail-page-overlay .episodes-list .episode-row {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+body.detail-page .detail-page-overlay .episodes-list .episode-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(34, 211, 238, 0.4);
+}
 /* ---------- Dedicated full-tab watch page (watch.html) ---------- */
 body.watch-page {
   margin: 0;
@@ -2827,6 +2937,23 @@ body.watch-page {
   .hero-nav { display: none; }
   .modal-hero { aspect-ratio: 4 / 3; }
   .modal-overlay { backdrop-filter: none; background: rgba(5, 10, 19, 0.94); }
+  body.detail-page .detail-page-overlay .modal-hero {
+    aspect-ratio: auto;
+    height: 42vh;
+    min-height: 240px;
+  }
+  body.detail-page .detail-page-overlay .modal-body {
+    margin-top: -96px;
+    padding: 0 20px 56px;
+  }
+  body.detail-page .detail-page-overlay .modal-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  body.detail-page #detail-back { top: 12px; left: 14px; }
+  html.is-app body.detail-page #detail-back {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
   .cast-list { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   .person-modal-body { padding-top: 50px; }
   .person-head { gap: 12px; }

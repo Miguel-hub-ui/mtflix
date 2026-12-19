@@ -1,4 +1,4 @@
-const CACHE_NAME = "mtflix-shell-v75";
+const CACHE_NAME = "mtflix-shell-v76";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
