@@ -3730,6 +3730,7 @@ async function initDetailPage() {
     return;
   }
   startLastSeenTracking();
+  startProfileLockHeartbeat(activeProfile().id);
   // Similar titles and cast on the details page use the same click handling
   // as the home page.
   setupGlobalClickDelegation();
@@ -3761,6 +3762,7 @@ async function initWatchPage() {
     return;
   }
   startLastSeenTracking();
+  startProfileLockHeartbeat(activeProfile().id);
 
   let data;
   try {
@@ -5554,6 +5556,9 @@ async function showEmailVerifyGate(fbUser) {
 
 function signOut() {
   const uid = getAuthUserId();
+  const currentProfile = localStorage.getItem(LS_SESSION);
+  stopProfileLockHeartbeat();
+  if (currentProfile) releaseProfileLock(currentProfile);
   localStorage.removeItem(LS_AUTH);
   // Signing out on purpose isn't the glitch the apology is about.
   localStorage.setItem(LS_APOLOGY_SEEN, "1");
@@ -5955,6 +5960,9 @@ function renderPrivacySettings(content) {
 function openGate() {
   $("#avatar-menu").classList.add("hidden");
   gateEditing = false;
+  const current = localStorage.getItem(LS_SESSION);
+  stopProfileLockHeartbeat();
+  if (current) releaseProfileLock(current);
   renderGate(false);
 }
 
@@ -6269,11 +6277,121 @@ function deleteProfile(id) {
   saveProfiles(getProfiles().filter((p) => p.id !== id));
   localStorage.removeItem(`${LS_LIST}_${id}`);
   localStorage.removeItem(`${LS_PROGRESS}_${id}`);
-  if (localStorage.getItem(LS_SESSION) === id) localStorage.removeItem(LS_SESSION);
+  if (localStorage.getItem(LS_SESSION) === id) {
+    stopProfileLockHeartbeat();
+    releaseProfileLock(id);
+    localStorage.removeItem(LS_SESSION);
+  }
   renderGate(false);
 }
 
-function enterApp(id) {
+// ---- One device at a time per profile --------------------------------------
+// A signed-in account's profile can be open on only one device at a time.
+// Opening a profile claims it in the account's Firestore document with this
+// device's id and a timestamp; a heartbeat keeps it fresh while the app is
+// open. Another device that tries to open the same profile while the claim is
+// fresh is turned away, and if a claim is taken over, the old device is sent
+// back to the profile picker. Guests are local-only and skip this.
+const LS_DEVICE = "mtflix_device_id";
+const PROFILE_LOCK_TTL = 45000;
+let profileLockTimer = null;
+
+function getDeviceId() {
+  let id = localStorage.getItem(LS_DEVICE);
+  if (!id) {
+    id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(LS_DEVICE, id);
+  }
+  return id;
+}
+
+function profileLockRef() {
+  const uid = getAuthUserId();
+  if (!uid || uid === "guest") return null;
+  return db.collection("users").doc(uid);
+}
+
+function lockIsOtherDevice(cur, device) {
+  return !!(cur && cur.device && cur.device !== device && Date.now() - (cur.at || 0) < PROFILE_LOCK_TTL);
+}
+
+async function claimProfileLock(profileId) {
+  const ref = profileLockRef();
+  if (!ref) return true;
+  const device = getDeviceId();
+  try {
+    return await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const locks = (snap.exists && snap.data().profileLocks) || {};
+      if (lockIsOtherDevice(locks[profileId], device)) return false;
+      tx.set(ref, { profileLocks: { [profileId]: { device, at: Date.now() } } }, { merge: true });
+      return true;
+    });
+  } catch {
+    // Offline or blocked by rules: never lock someone out of their own app.
+    return true;
+  }
+}
+
+async function releaseProfileLock(profileId) {
+  const ref = profileLockRef();
+  if (!ref || !profileId) return;
+  try {
+    await ref.set({ profileLocks: { [profileId]: { device: "", at: 0 } } }, { merge: true });
+  } catch {}
+}
+
+function stopProfileLockHeartbeat() {
+  if (profileLockTimer) clearInterval(profileLockTimer);
+  profileLockTimer = null;
+}
+
+function startProfileLockHeartbeat(profileId) {
+  stopProfileLockHeartbeat();
+  const ref = profileLockRef();
+  if (!ref || !profileId) return;
+  const device = getDeviceId();
+  profileLockTimer = setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const ok = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const locks = (snap.exists && snap.data().profileLocks) || {};
+        if (lockIsOtherDevice(locks[profileId], device)) return false;
+        tx.set(ref, { profileLocks: { [profileId]: { device, at: Date.now() } } }, { merge: true });
+        return true;
+      });
+      if (!ok) kickFromProfile();
+    } catch {}
+  }, 15000);
+}
+
+function kickFromProfile() {
+  stopProfileLockHeartbeat();
+  showToast("This profile is now in use on another device.");
+  localStorage.removeItem(LS_SESSION);
+  const page = document.body.dataset.page;
+  if (page === "watch" || page === "detail") {
+    setTimeout(() => (location.href = "index.html"), 1200);
+    return;
+  }
+  $("#settings-screen")?.classList.add("hidden");
+  closeModal();
+  renderGate(false);
+}
+
+async function enterApp(id) {
+  const allowed = await claimProfileLock(id);
+  if (!allowed) {
+    showToast("This profile is being used on another device right now.");
+    renderGate(false);
+    return;
+  }
+  enterAppNow(id);
+  startProfileLockHeartbeat(id);
+}
+
+function enterAppNow(id) {
   localStorage.setItem(LS_SESSION, id);
   $("#profile-gate").classList.add("hidden");
   $("#pin-screen").classList.add("hidden");
