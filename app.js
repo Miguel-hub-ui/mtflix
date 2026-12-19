@@ -6639,6 +6639,11 @@ function kickFromProfile() {
 }
 
 function showSigningIn(profile) {
+  // Close the phone keyboard first: the PIN boxes were focused, and the
+  // keyboard would stay open over the "Signing you in..." screen.
+  if (document.activeElement && typeof document.activeElement.blur === "function") {
+    document.activeElement.blur();
+  }
   const el = $("#signin-splash");
   if (!el || document.body.classList.contains("reduce-motion")) return Promise.resolve();
   renderAvatarInto($("#signin-avatar"), profile);
@@ -6769,6 +6774,8 @@ async function checkPin(pin) {
   }
   const target = pinTarget;
   pinTarget = null;
+  document.activeElement?.blur?.();
+  $("#pin-screen").classList.add("hidden");
   enterApp(target.id);
 }
 
