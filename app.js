@@ -3715,6 +3715,7 @@ async function initDetailPage() {
     location.replace("index.html");
     return;
   }
+  startLastSeenTracking();
   // Similar titles and cast on the details page use the same click handling
   // as the home page.
   setupGlobalClickDelegation();
@@ -3731,6 +3732,7 @@ async function initWatchPage() {
     location.replace("index.html");
     return;
   }
+  startLastSeenTracking();
 
   let data;
   try {
@@ -4084,6 +4086,7 @@ async function openAdminDashboard() {
         email: acc?.email || "",
         createdAt: acc?.createdAt || "",
         lastSignIn: acc?.lastSignIn || "",
+        lastSeen: acc?.lastSeen || 0,
         updatedAt: Date.now(),
       });
       if (acc) {
@@ -4230,7 +4233,10 @@ async function openAdminDashboard() {
           0
         );
         const created = a.createdAt ? new Date(a.createdAt).toLocaleDateString() : "—";
-        const lastSeen = a.lastSignIn ? new Date(a.lastSignIn).toLocaleString() : "—";
+        const lastSignIn = a.lastSignIn ? new Date(a.lastSignIn).toLocaleString() : "—";
+        const lastSeenAt = Number(a.lastSeen) || 0;
+        const lastSeen = formatLastSeen(lastSeenAt);
+        const lastSeenTitle = lastSeenAt ? new Date(lastSeenAt).toLocaleString() : "";
         const selfAccount = isAdmin(a.email);
         return `
         <div class="admin-card">
@@ -4241,7 +4247,8 @@ async function openAdminDashboard() {
             </div>
             <div class="admin-dates">
               <div>Joined: ${created}</div>
-              <div>Last sign-in: ${lastSeen}</div>
+              <div>Last seen: <strong title="${escapeHtml(lastSeenTitle)}">${lastSeen}</strong></div>
+              <div>Last sign-in: ${lastSignIn}</div>
             </div>
           </div>
 
@@ -4914,6 +4921,49 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", flushPendingCloudSync);
 
+// ---- "Last seen" tracking for the admin dashboard ----
+// While a signed-in account uses the site, stamp its user document with the
+// current time. The admin dashboard shows this as "Last seen". Guests have no
+// user document, so they are skipped.
+let lastSeenTimer = null;
+
+async function touchLastSeen() {
+  const uid = getAuthUserId();
+  if (!uid || uid === "guest") return;
+  try {
+    await db.collection("users").doc(uid).set({ lastSeen: Date.now() }, { merge: true });
+  } catch {}
+}
+
+function startLastSeenTracking() {
+  const uid = getAuthUserId();
+  if (!uid || uid === "guest") return;
+  touchLastSeen();
+  if (lastSeenTimer) return;
+  lastSeenTimer = setInterval(() => {
+    if (!document.hidden) touchLastSeen();
+  }, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) touchLastSeen();
+  });
+  window.addEventListener("pagehide", touchLastSeen);
+}
+
+function formatLastSeen(ms) {
+  const t = Number(ms) || 0;
+  if (!t) return "—";
+  const diff = Date.now() - t;
+  if (diff < 0) return new Date(t).toLocaleString();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "Just now";
+  if (min < 60) return `${min} min ago`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr} hr${hr > 1 ? "s" : ""} ago`;
+  const days = Math.floor(hr / 24);
+  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
+  return new Date(t).toLocaleString();
+}
+
 async function pushCloudData() {
   const uid = getAuthUserId();
   if (!uid || uid === "guest") return;
@@ -4937,6 +4987,7 @@ async function pushCloudData() {
     email: auth.currentUser?.email || "",
     createdAt: auth.currentUser?.metadata?.creationTime || "",
     lastSignIn: auth.currentUser?.metadata?.lastSignInTime || "",
+    lastSeen: Date.now(),
     updatedAt: Date.now(),
   };
   const docRef = db.collection("users").doc(uid);
@@ -5433,6 +5484,7 @@ function enterAfterAuth(user) {
   $("#auth-screen").classList.add("hidden");
   applyUserChrome(user);
   initProfiles();
+  startLastSeenTracking();
 }
 
 function applyUserChrome(user) {
