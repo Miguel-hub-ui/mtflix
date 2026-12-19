@@ -5610,7 +5610,7 @@ function wireAvatarMenu() {
   $("#menu-signout").addEventListener("click", () => signOut());
   $("#menu-settings").addEventListener("click", () => {
     $("#avatar-menu").classList.add("hidden");
-    openSettings("language");
+    openSettings("home");
   });
   $("#menu-manage").addEventListener("click", () => {
     $("#avatar-menu").classList.add("hidden");
@@ -5625,23 +5625,15 @@ function wireAvatarMenu() {
     closeSettings();
     popNavIfNeeded();
   });
-  document.querySelectorAll(".side-link").forEach((b) =>
-    b.addEventListener("click", () => {
-      document.querySelectorAll(".side-link").forEach((x) =>
-        x.classList.toggle("active", x === b)
-      );
-      renderSettings(b.dataset.sec);
-    })
-  );
+  $("#settings-back")?.addEventListener("click", () => renderSettings("home"));
 }
 
 function openSettings(section) {
-  $("#settings-screen").classList.remove("hidden");
-  pushNav();
-  document.querySelectorAll(".side-link").forEach((b) =>
-    b.classList.toggle("active", b.dataset.sec === section)
-  );
-  renderSettings(section);
+  const screen = $("#settings-screen");
+  const wasOpen = !screen.classList.contains("hidden");
+  screen.classList.remove("hidden");
+  if (!wasOpen) pushNav();
+  renderSettings(section || "home");
 }
 
 function closeSettings() {
@@ -5650,13 +5642,131 @@ function closeSettings() {
 
 function renderSettings(section) {
   const content = $("#settings-content");
-  if (section === "language") renderLanguageSettings(content);
-  else if (section === "activity") renderActivitySettings(content);
-  else if (section === "notifications") renderNotificationSettings(content);
-  else if (section === "devices") renderDevicesSettings(content);
-  else if (section === "data") renderDataSettings(content);
-  else if (section === "privacy") renderPrivacySettings(content);
-  else if (section === "about") renderAboutSettings(content);
+  const sec = section || "home";
+  const back = $("#settings-back");
+  if (back) back.classList.toggle("hidden", sec === "home");
+  screenScrollTop();
+  if (sec === "home") renderSettingsHome(content);
+  else if (sec === "language") renderLanguageSettings(content);
+  else if (sec === "activity") renderActivitySettings(content);
+  else if (sec === "notifications") renderNotificationSettings(content);
+  else if (sec === "devices") renderDevicesSettings(content);
+  else if (sec === "data") renderDataSettings(content);
+  else if (sec === "privacy") renderPrivacySettings(content);
+  else if (sec === "about") renderAboutSettings(content);
+}
+
+function screenScrollTop() {
+  const screen = $("#settings-screen");
+  if (screen) screen.scrollTop = 0;
+}
+
+const SETTINGS_ICONS = {
+  users:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19c.6-3 3.2-4.6 6.2-4.6s5.6 1.6 6.2 4.6"/><path d="M16 5.2a3 3 0 010 5.6M18.3 14.7c1.7.6 2.7 2.1 3 4.3"/></svg>',
+  userPen:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19c.6-3 3.2-4.6 6.2-4.6 1 0 2 .2 2.9.6"/><path d="M15.5 20.5l4.6-4.6 1.6-4.9-1.2-1.2-4.9 1.6-4.6 4.6"/></svg>',
+  shield:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  globe:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+  bell:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 20a2 2 0 003.4 0"/></svg>',
+  tv:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  clock:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  db:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>',
+  info:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+};
+
+function renderSettingsHome(content) {
+  const profile = activeProfile();
+  const groups = [
+    {
+      label: "Profile & parental controls",
+      rows: [
+        { action: "manage-profiles", icon: "users", title: "Manage profiles", desc: "Add or edit who can watch" },
+        { action: "edit-profile", icon: "userPen", title: "Edit this profile", desc: "Name and avatar" },
+        { sec: "privacy", icon: "shield", title: "Privacy & Security", desc: "Profile PIN and password" },
+      ],
+    },
+    {
+      label: "Viewing experience",
+      rows: [
+        { sec: "language", icon: "globe", title: "Language & display", desc: "Language used throughout MTFlix" },
+        { sec: "notifications", icon: "bell", title: "Notifications", desc: "New episodes, reminders and alerts" },
+        { sec: "devices", icon: "tv", title: "Devices", desc: "Where your account is used" },
+      ],
+    },
+    {
+      label: "Activity & privacy",
+      rows: [
+        { sec: "activity", icon: "clock", title: "Viewing Activity", desc: "Titles you started watching" },
+        { sec: "data", icon: "db", title: "Data & Storage", desc: "Clear Continue Watching and My List" },
+        { sec: "about", icon: "info", title: "About", desc: "Version, updates and the app" },
+      ],
+    },
+  ];
+  content.innerHTML = `
+    <div class="settings-profile-card">
+      <div class="settings-avatar" id="settings-avatar"></div>
+      <div class="settings-profile-info">
+        <div class="settings-profile-name">${escapeHtml(profile?.name || "Profile")}</div>
+        <div class="settings-profile-sub">Standard profile</div>
+      </div>
+      <button type="button" class="btn settings-switch-btn" id="settings-switch-profile">Switch profile</button>
+    </div>
+    ${groups
+      .map(
+        (g) => `
+      <div class="settings-group-label">${g.label}</div>
+      <div class="settings-group">
+        ${g.rows
+          .map(
+            (r) => `
+        <button type="button" class="settings-row" data-sec="${r.sec || ""}" data-action="${r.action || ""}">
+          <span class="settings-row-icon">${SETTINGS_ICONS[r.icon] || ""}</span>
+          <span class="settings-row-text">
+            <span class="settings-row-title">${r.title}</span>
+            <span class="settings-row-desc">${r.desc}</span>
+          </span>
+          <span class="settings-row-chevron">\u203a</span>
+        </button>`
+          )
+          .join("")}
+      </div>`
+      )
+      .join("")}`;
+  renderAvatarInto($("#settings-avatar"), profile);
+  content.querySelectorAll(".settings-row").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (b.dataset.action === "manage-profiles") {
+        closeSettings();
+        popNavIfNeeded();
+        openGate();
+        gateEditing = true;
+        renderGate(false);
+        return;
+      }
+      if (b.dataset.action === "edit-profile") {
+        const pid = profile?.id;
+        closeSettings();
+        popNavIfNeeded();
+        openGate();
+        if (pid) openProfileEditor(pid);
+        return;
+      }
+      if (b.dataset.sec) openSettings(b.dataset.sec);
+    })
+  );
+  $("#settings-switch-profile").addEventListener("click", () => {
+    closeSettings();
+    popNavIfNeeded();
+    openGate();
+  });
 }
 
 function updateActiveProfile(patch) {
