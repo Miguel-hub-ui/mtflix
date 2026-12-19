@@ -1134,6 +1134,25 @@ button { font-family: inherit; cursor: pointer; }
   border: none;
   touch-action: manipulation;
 }
+/* ---------- Full-page details (detail.html) ---------- */
+.detail-shell { max-width: 1000px; }
+body.detail-page .modal-overlay.detail-page-overlay {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  background: transparent;
+  backdrop-filter: none;
+  display: block;
+  padding: 0;
+  animation: none;
+}
+body.detail-page .detail-page-overlay .modal {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  animation: none;
+}
+body.detail-page .detail-page-overlay .modal-body { padding-bottom: 36px; }
 /* ---------- Dedicated full-tab watch page (watch.html) ---------- */
 body.watch-page {
   margin: 0;

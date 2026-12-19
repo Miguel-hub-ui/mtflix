@@ -2866,7 +2866,7 @@ window.addEventListener("popstate", () => {
 let bodyLockScrollY = 0;
 
 function updateBodyScrollLock() {
-  const shouldLock = !!($("#modal-overlay") || $("#admin-overlay"));
+  const shouldLock = !!((document.body.dataset.page !== "detail" && $("#modal-overlay")) || $("#admin-overlay"));
   const isLocked = document.body.classList.contains("body-locked");
   if (shouldLock && !isLocked) {
     bodyLockScrollY = window.scrollY || window.pageYOffset || 0;
@@ -3707,6 +3707,20 @@ function openWatchTab(type, id, season, episode, { reset = false } = {}) {
   location.href = `watch.html?${params.toString()}`;
 }
 
+async function initDetailPage() {
+  const params = new URLSearchParams(location.search);
+  const type = params.get("type") === "tv" ? "tv" : "movie";
+  const id = Number(params.get("id"));
+  if (!id || !activeProfile()) {
+    location.replace("index.html");
+    return;
+  }
+  // Similar titles and cast on the details page use the same click handling
+  // as the home page.
+  setupGlobalClickDelegation();
+  await renderDetail(type, id, params.get("autoplay") === "1");
+}
+
 async function initWatchPage() {
   const params = new URLSearchParams(location.search);
   const type = params.get("type") === "tv" ? "tv" : "movie";
@@ -4405,9 +4419,12 @@ function continueItems() {
 }
 
 async function openPersonModal(personId) {
+  // On the full-page details shell, closing "the modal" must only close this
+  // cast popup, never the details page underneath it.
+  const onDetailPage = document.body.dataset.page === "detail";
   const hadModal = !!$("#modal-overlay");
-  closeModal();
-  if (hadModal) popNavIfNeeded();
+  if (!onDetailPage) closeModal();
+  if (hadModal && !onDetailPage) popNavIfNeeded();
   let data;
   try {
     data = await tmdb(`/person/${personId}`, {
@@ -4440,7 +4457,7 @@ async function openPersonModal(personId) {
 
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
-  overlay.id = "modal-overlay";
+  overlay.id = onDetailPage ? "person-overlay" : "modal-overlay";
   overlay.innerHTML = `
     <div class="modal person-modal">
       <div class="modal-body person-modal-body">
@@ -4479,10 +4496,29 @@ async function openPersonModal(personId) {
   });
 }
 
-async function openDetail(type, id, autoplayTrailer) {
-  const hadModal = !!$("#modal-overlay");
-  closeModal();
-  if (hadModal) popNavIfNeeded();
+// Details live on their own page (detail.html), opened in a new tab the way
+// playback opens the watch page -- so viewing more info is a real page, not
+// a popup. A click on a title while already on a details page loads that
+// title in place.
+function openDetail(type, id, autoplayTrailer) {
+  const mediaType = type === "tv" ? "tv" : "movie";
+  if (document.body.dataset.page === "detail") {
+    const params = new URLSearchParams({ type: mediaType, id: String(id) });
+    history.replaceState(null, "", `detail.html?${params.toString()}`);
+    renderDetail(mediaType, id, autoplayTrailer);
+    return;
+  }
+  const url = `detail.html?type=${mediaType}&id=${encodeURIComponent(id)}`;
+  window.open(url, "_blank", "noopener");
+}
+
+async function renderDetail(type, id, autoplayTrailer) {
+  const pageMode = document.body.dataset.page === "detail";
+  const hadModal = !pageMode && !!$("#modal-overlay");
+  if (!pageMode) {
+    closeModal();
+    if (hadModal) popNavIfNeeded();
+  }
   let data;
   try {
     data = await tmdb(`/${type}/${id}`, {
@@ -4573,12 +4609,12 @@ async function openDetail(type, id, autoplayTrailer) {
   const seasonsForPicker =
     type === "tv" ? pickerSeasons(data) : [];
   const overlay = document.createElement("div");
-  overlay.className = "modal-overlay";
+  overlay.className = `modal-overlay${pageMode ? " detail-page-overlay" : ""}`;
   overlay.id = "modal-overlay";
   overlay.innerHTML = `
     <div class="modal">
       <div class="modal-hero" style="background-image:url(${img(data.backdrop_path, "w1280")})" id="modal-hero">
-        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+        ${pageMode ? "" : `<button class="modal-close" id="modal-close" aria-label="Close">✕</button>`}
       </div>
       <div class="modal-body">
         <div class="modal-title-row">
@@ -4674,22 +4710,32 @@ async function openDetail(type, id, autoplayTrailer) {
       </div>
     </div>`;
 
+  if (pageMode) {
+    // Full-page mode: replace any title shown before and keep the page
+    // itself (no overlay, no history entry, no scroll lock).
+    $("#modal-root").innerHTML = "";
+    document.title = `${title} — MTFlix`;
+  }
   $("#modal-root").appendChild(overlay);
-  stopHeroRotation();
-  pushNav();
-  updateBodyScrollLock();
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) {
+  if (pageMode) {
+    window.scrollTo(0, 0);
+  } else {
+    stopHeroRotation();
+    pushNav();
+    updateBodyScrollLock();
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) {
+        closeModal();
+        popNavIfNeeded();
+        updateBodyScrollLock();
+      }
+    });
+    $("#modal-close").addEventListener("click", () => {
       closeModal();
       popNavIfNeeded();
       updateBodyScrollLock();
-    }
-  });
-  $("#modal-close").addEventListener("click", () => {
-    closeModal();
-    popNavIfNeeded();
-    updateBodyScrollLock();
-  });
+    });
+  }
 
   const playNow = () => {
     startPlayback(type, data.id, currentPlayer.season, currentPlayer.episode);
@@ -4786,7 +4832,10 @@ function syncModalListButton(id) {
 
 function closeModal() {
   clearInterval(heartbeatTimer);
-  $("#modal-overlay")?.remove();
+  $("#person-overlay")?.remove();
+  // The details page shell is not a modal -- never remove it from under the
+  // reader when a cast popup closes.
+  if (document.body.dataset.page !== "detail") $("#modal-overlay")?.remove();
   resetPlayerSourceToDefault();
   refreshContinueWatchingRow();
   if (currentFilter === "home" && !document.hidden) startHeroRotation();
@@ -6641,6 +6690,15 @@ document.addEventListener("keydown", (e) => {
     // page called closeModal(), which deleted that entire shell (player,
     // back link, episode list, everything) out from under the viewer,
     // leaving the page blank while the URL stayed put.
+    if (document.body.dataset.page === "detail") {
+      // The details page shell is not a popup: Escape only closes a cast
+      // popup opened on top of it.
+      if ($("#person-overlay")) {
+        $("#person-overlay").remove();
+        updateBodyScrollLock();
+      }
+      return;
+    }
     if (document.body.dataset.page !== "watch" && $("#modal-overlay")) {
       closeModal();
       popNavIfNeeded();
@@ -6687,6 +6745,10 @@ if (document.documentElement.classList.contains("is-app")) {
 window.addEventListener("load", () => {
   if (document.body.dataset.page === "watch") {
     initWatchPage();
+    return;
+  }
+  if (document.body.dataset.page === "detail") {
+    initDetailPage();
     return;
   }
   applyI18n();
