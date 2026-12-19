@@ -44,7 +44,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=73" />
+  <link rel="stylesheet" href="styles.css?v=74" />
 </head>
 <body>
   <script src="offline.js"></script>
@@ -170,10 +170,39 @@
     <div class="settings-panel">
       <button class="settings-close" id="settings-close" aria-label="Close">✕</button>
       <aside class="settings-sidebar">
-        <h2 data-i18n="settings_title">Settings</h2>
-        <button class="side-link active" data-sec="playback" type="button" data-i18n="sec_playback">Playback</button>
-        <button class="side-link" data-sec="language" type="button" data-i18n="sec_language">Language</button>
-        <button class="side-link" data-sec="privacy" type="button" data-i18n="sec_privacy">Privacy &amp; Security</button>
+        <div class="settings-brand">
+          <span class="settings-brand-mark">MT</span>
+          <div>
+            <h2 data-i18n="settings_title">Settings</h2>
+            <p>Personalise your experience</p>
+          </div>
+        </div>
+        <nav class="settings-nav">
+          <button class="side-link active" data-sec="playback" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="sec_playback">Playback</span>
+          </button>
+          <button class="side-link" data-sec="appearance" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.7-1-2.7 0-.9.7-1.5 1.7-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+            <span>Appearance</span>
+          </button>
+          <button class="side-link" data-sec="language" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+            <span data-i18n="sec_language">Language</span>
+          </button>
+          <button class="side-link" data-sec="data" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+            <span>Data &amp; Storage</span>
+          </button>
+          <button class="side-link" data-sec="privacy" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span data-i18n="sec_privacy">Privacy &amp; Security</span>
+          </button>
+          <button class="side-link" data-sec="about" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+            <span>About</span>
+          </button>
+        </nav>
       </aside>
       <div class="settings-content" id="settings-content"></div>
     </div>
@@ -308,6 +337,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-  <script src="app.js?v=154"></script>
+  <script src="app.js?v=155"></script>
 </body>
 </html>

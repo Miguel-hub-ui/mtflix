@@ -1129,6 +1129,7 @@ let searchTimer = null;
 function startHeroRotation() {
   clearInterval(heroTimer);
   if (!heroGroups.length) return;
+  if (activeProfile()?.heroRotate === false) return;
   heroTimer = setInterval(() => {
     setHeroSlide((heroIndex + 1) % heroGroups.length);
   }, 8000);
@@ -5635,8 +5636,11 @@ function closeSettings() {
 function renderSettings(section) {
   const content = $("#settings-content");
   if (section === "playback") renderPlaybackSettings(content);
+  else if (section === "appearance") renderAppearanceSettings(content);
   else if (section === "language") renderLanguageSettings(content);
+  else if (section === "data") renderDataSettings(content);
   else if (section === "privacy") renderPrivacySettings(content);
+  else if (section === "about") renderAboutSettings(content);
 }
 
 function updateActiveProfile(patch) {
@@ -5652,9 +5656,12 @@ function renderPlaybackSettings(content) {
   const profile = activeProfile();
   const on = profile?.autoplay !== false;
   content.innerHTML = `
-    <h3 class="settings-h3">${t("sec_playback")}</h3>
+    <div class="settings-head">
+      <h3 class="settings-h3">${t("sec_playback")}</h3>
+      <p class="settings-sub">Control how episodes play.</p>
+    </div>
     <div class="setting-row">
-      <div>
+      <div class="setting-text">
         <div class="setting-name">${t("set_autoplay_label")}</div>
         <div class="setting-desc">${t("set_autoplay_desc")}</div>
       </div>
@@ -5669,10 +5676,133 @@ function renderPlaybackSettings(content) {
   });
 }
 
+function renderAppearanceSettings(content) {
+  const profile = activeProfile();
+  const rotate = profile?.heroRotate !== false;
+  const reduce = !!profile?.reduceMotion;
+  content.innerHTML = `
+    <div class="settings-head">
+      <h3 class="settings-h3">Appearance</h3>
+      <p class="settings-sub">Make the app feel the way you like.</p>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Auto-rotate featured banner</div>
+        <div class="setting-desc">Cycle the big banner at the top of Home every few seconds.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="hero-rotate-toggle" ${rotate ? "checked" : ""} />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Reduce motion</div>
+        <div class="setting-desc">Turn off animations and smooth scrolling.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="reduce-motion-toggle" ${reduce ? "checked" : ""} />
+        <span class="slider"></span>
+      </label>
+    </div>`;
+  $("#hero-rotate-toggle").addEventListener("change", (e) => {
+    updateActiveProfile({ heroRotate: e.target.checked });
+    if (e.target.checked) startHeroRotation();
+    else stopHeroRotation();
+    showToast(`Auto-rotate featured banner: ${e.target.checked ? "ON" : "OFF"}`);
+  });
+  $("#reduce-motion-toggle").addEventListener("change", (e) => {
+    updateActiveProfile({ reduceMotion: e.target.checked });
+    document.body.classList.toggle("reduce-motion", e.target.checked);
+    showToast(`Reduce motion: ${e.target.checked ? "ON" : "OFF"}`);
+  });
+}
+
+function renderDataSettings(content) {
+  const watchCount = Object.keys(getWatchStore()).length;
+  const listCount = getList().length;
+  content.innerHTML = `
+    <div class="settings-head">
+      <h3 class="settings-h3">Data &amp; Storage</h3>
+      <p class="settings-sub">Clear what this profile has saved on this device.</p>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Continue Watching</div>
+        <div class="setting-desc">${watchCount} title${watchCount === 1 ? "" : "s"} with saved progress.</div>
+      </div>
+      <button type="button" class="btn btn-ghost settings-action-btn" id="clear-continue-btn" ${watchCount ? "" : "disabled"}>Clear</button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">My List</div>
+        <div class="setting-desc">${listCount} saved title${listCount === 1 ? "" : "s"}.</div>
+      </div>
+      <button type="button" class="btn btn-ghost settings-action-btn" id="clear-list-btn" ${listCount ? "" : "disabled"}>Clear</button>
+    </div>`;
+  $("#clear-continue-btn")?.addEventListener("click", () => {
+    if (!confirm("Clear Continue Watching for this profile?")) return;
+    localStorage.removeItem(pKey(LS_PROGRESS));
+    refreshContinueWatchingRow();
+    scheduleCloudSync();
+    showToast("Continue Watching cleared ✓");
+    renderSettings("data");
+  });
+  $("#clear-list-btn")?.addEventListener("click", () => {
+    if (!confirm("Remove every title from My List for this profile?")) return;
+    localStorage.setItem(pKey(LS_LIST), "[]");
+    refreshBookmarkButtons();
+    if (currentFilter === "list") renderRows("list");
+    scheduleCloudSync();
+    showToast("My List cleared ✓");
+    renderSettings("data");
+  });
+}
+
+function renderAboutSettings(content) {
+  content.innerHTML = `
+    <div class="settings-head">
+      <h3 class="settings-h3">About</h3>
+      <p class="settings-sub">MTFlix — your movies and shows, everywhere.</p>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">App version</div>
+        <div class="setting-desc">MTFlix web app, always up to date.</div>
+      </div>
+      <span class="settings-badge">v1.0</span>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Get the app</div>
+        <div class="setting-desc">Download MTFlix for Android, Windows and iOS.</div>
+      </div>
+      <a class="btn btn-ghost settings-action-btn" href="download.html">Download</a>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Check for updates</div>
+        <div class="setting-desc">Clear the saved copy and reload the latest version.</div>
+      </div>
+      <button type="button" class="btn btn-ghost settings-action-btn" id="check-updates-btn">Reload</button>
+    </div>`;
+  $("#check-updates-btn")?.addEventListener("click", async () => {
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {}
+    location.reload();
+  });
+}
+
 function renderLanguageSettings(content) {
   content.innerHTML = `
-    <h3 class="settings-h3">${t("sec_language")}</h3>
-    <p class="setting-desc" style="margin-bottom:18px;">${t("set_lang_desc")}</p>
+    <div class="settings-head">
+      <h3 class="settings-h3">${t("sec_language")}</h3>
+      <p class="settings-sub">${t("set_lang_desc")}</p>
+    </div>
     <div class="lang-list">
       ${LANGS.map(
         (l) =>
@@ -5729,7 +5859,10 @@ function renderPrivacySettings(content) {
     : "";
 
   content.innerHTML = `
-    <h3 class="settings-h3">${t("sec_privacy")}</h3>
+    <div class="settings-head">
+      <h3 class="settings-h3">${t("sec_privacy")}</h3>
+      <p class="settings-sub">Protect your profile and your account.</p>
+    </div>
     ${pinHtml}
     ${pwHtml}`;
 
@@ -6233,6 +6366,7 @@ function authErrorPin(msg) {
 function applyProfileChrome() {
   const profile = getProfiles().find((p) => p.id === localStorage.getItem(LS_SESSION));
   renderAvatarInto($("#nav-avatar"), profile);
+  document.body.classList.toggle("reduce-motion", !!profile?.reduceMotion);
 }
 
 function wireProfileGate() {
