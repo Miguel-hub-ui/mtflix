@@ -5116,9 +5116,11 @@ function wireAuth() {
   $("#switch-to-signin").addEventListener("click", () => switchAuthTab("signin"));
 }
 
-// "Continue with Google": opens Google's account picker. Uses a popup on
-// desktop and falls back to a redirect where popups are blocked (phones,
-// installed app). onAuthStateChanged takes over once Google answers.
+// "Continue with Google": goes to Google's sign-in page in this tab and comes
+// back to the site. A redirect is used instead of a popup because the popup
+// path could open a popup window AND a full tab at the same time; redirect
+// opens exactly one. initAuth()'s getRedirectResult / onAuthStateChanged
+// finish the sign-in when Google sends the user back.
 async function handleGoogleSignIn() {
   authError("signin", "");
   try {
@@ -5128,17 +5130,8 @@ async function handleGoogleSignIn() {
     await auth.setPersistence(
       remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION
     );
-    try {
-      await auth.signInWithPopup(provider);
-    } catch (err) {
-      if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
-        await auth.signInWithRedirect(provider);
-        return;
-      }
-      throw err;
-    }
+    await auth.signInWithRedirect(provider);
   } catch (err) {
-    if (err?.code === "auth/popup-closed-by-user" || err?.code === "auth/cancelled-popup-request") return;
     authError("signin", friendlyAuthError(err));
   }
 }
