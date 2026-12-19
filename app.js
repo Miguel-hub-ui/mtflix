@@ -3003,19 +3003,29 @@ async function buildHero() {
           return;
         }
         pickedCard = card;
+        // Keep the picked card on screen: pause rotation so it doesn't jump
+        // to the next slide and reset the name back to the centre card.
+        stopHeroRotation();
         setHeroPick(card.closest(".hero-slide"), Number(card.dataset.slot));
       });
     });
-    // Pointing at a card swaps the banner picture to that card's backdrop;
-    // leaving the deck brings the centre card's picture back.
+    // Pointing at a card swaps the banner picture AND the words (name, score,
+    // buttons) to that card; leaving the deck brings the centre card back.
+    // Rotation pauses while the pointer is on the deck so it doesn't reset
+    // the card under the pointer.
     hero.querySelectorAll(".hero-slide").forEach((slide) => {
-      const layers = [...slide.querySelectorAll(".hero-backdrop-img")];
-      const showBackdrop = (slot) =>
-        layers.forEach((l) => l.classList.toggle("active", Number(l.dataset.index) === slot));
       slide.querySelectorAll(".hero-deck-card").forEach((card) => {
-        card.addEventListener("mouseenter", () => showBackdrop(Number(card.dataset.slot)));
+        card.addEventListener("mouseenter", () => {
+          if (touchHero) return;
+          stopHeroRotation();
+          setHeroPick(slide, Number(card.dataset.slot));
+        });
       });
-      slide.querySelector(".hero-deck")?.addEventListener("mouseleave", () => showBackdrop(2));
+      slide.querySelector(".hero-deck")?.addEventListener("mouseleave", () => {
+        if (touchHero) return;
+        setHeroPick(slide, 2);
+        startHeroRotation();
+      });
     });
 
     wireHeroParallax();
