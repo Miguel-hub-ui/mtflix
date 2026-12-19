@@ -6596,14 +6596,43 @@ function kickFromProfile() {
   renderGate(false);
 }
 
+function showSigningIn(profile) {
+  const el = $("#signin-splash");
+  if (!el || document.body.classList.contains("reduce-motion")) return Promise.resolve();
+  renderAvatarInto($("#signin-avatar"), profile);
+  const sub = $("#signin-sub");
+  if (sub) sub.textContent = profile?.name ? `Welcome back, ${profile.name}` : "Getting things ready";
+  el.classList.remove("hidden", "hide");
+  void el.offsetWidth;
+  el.classList.add("show");
+  return new Promise((r) => setTimeout(r, 1000));
+}
+
+function hideSigningIn() {
+  const el = $("#signin-splash");
+  if (!el || el.classList.contains("hidden")) return;
+  el.classList.remove("show");
+  el.classList.add("hide");
+  setTimeout(() => {
+    el.classList.add("hidden");
+    el.classList.remove("hide");
+  }, 320);
+}
+
 async function enterApp(id) {
+  const profile = getProfiles().find((p) => p.id === id);
+  const shown = showSigningIn(profile);
   const allowed = await claimProfileLock(id);
   if (!allowed) {
+    await shown;
+    hideSigningIn();
     showToast("This profile is being used on another device right now.");
     renderGate(false);
     return;
   }
+  await shown;
   enterAppNow(id);
+  hideSigningIn();
   startProfileLockHeartbeat(id);
 }
 
