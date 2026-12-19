@@ -3722,6 +3722,20 @@ async function initDetailPage() {
   // Similar titles and cast on the details page use the same click handling
   // as the home page.
   setupGlobalClickDelegation();
+  // Back goes to the previous page (Home) when this site is the referrer;
+  // otherwise it opens Home directly.
+  $("#detail-back")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (document.referrer && new URL(document.referrer, location.href).origin === location.origin) {
+      history.back();
+      const fallback = setTimeout(() => {
+        if (document.visibilityState === "visible") location.href = "index.html";
+      }, 800);
+      window.addEventListener("pagehide", () => clearTimeout(fallback), { once: true });
+      return;
+    }
+    location.href = "index.html";
+  });
   await renderDetail(type, id, params.get("autoplay") === "1");
 }
 
@@ -4506,10 +4520,10 @@ async function openPersonModal(personId) {
   });
 }
 
-// Details live on their own page (detail.html), opened in a new tab the way
-// playback opens the watch page -- so viewing more info is a real page, not
-// a popup. A click on a title while already on a details page loads that
-// title in place.
+// Details live on their own page (detail.html), opened in the same tab the
+// way playback opens the watch page -- a real page, not a popup, and no
+// second tab that makes the app look open twice. A click on a title while
+// already on a details page loads that title in place.
 function openDetail(type, id, autoplayTrailer) {
   const mediaType = type === "tv" ? "tv" : "movie";
   if (document.body.dataset.page === "detail") {
@@ -4518,13 +4532,12 @@ function openDetail(type, id, autoplayTrailer) {
     renderDetail(mediaType, id, autoplayTrailer);
     return;
   }
-  // Mark the session so the details tab's Back link lands on Home directly
+  // Mark the session so the details page's Back link lands on Home directly
   // (no intro splash, no "Who's watching?" gate) instead of looking like the
   // app restarted.
   sessionStorage.setItem("mtflix_returning", "1");
   localStorage.setItem("mtflix_returning_at", String(Date.now()));
-  const url = `detail.html?type=${mediaType}&id=${encodeURIComponent(id)}`;
-  window.open(url, "_blank", "noopener");
+  location.href = `detail.html?type=${mediaType}&id=${encodeURIComponent(id)}`;
 }
 
 async function renderDetail(type, id, autoplayTrailer) {
