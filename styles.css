@@ -2670,7 +2670,7 @@ body.watch-page {
 .settings-screen {
   position: fixed;
   inset: 0;
-  z-index: 250;
+  z-index: 255;
   background:
     radial-gradient(900px 500px at 50% 0%, rgba(34, 211, 238, 0.12), transparent 65%),
     rgba(3, 7, 14, 0.82);
@@ -2921,34 +2921,63 @@ body.reduce-motion *::after {
 }
 
 @media (max-width: 720px) {
+  .settings-screen { padding: 12px; }
   .settings-panel {
     flex-direction: column;
+    width: 100%;
     height: auto;
-    max-height: 90vh;
+    max-height: 88vh;
     border-radius: 18px;
   }
   .settings-sidebar {
     width: 100%;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: center;
-    overflow-x: auto;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    padding: 14px 14px 10px;
-    gap: 8px;
-    background: none;
-    scrollbar-width: none;
+    padding: 16px 14px 10px;
+    gap: 10px;
+    background: linear-gradient(180deg, rgba(34, 211, 238, 0.08), transparent);
   }
-  .settings-sidebar::-webkit-scrollbar { display: none; }
-  .settings-brand { display: none; }
-  .settings-nav { flex-direction: row; gap: 6px; }
-  .side-link { white-space: nowrap; padding: 9px 13px; font-size: 0.84rem; }
+  .settings-brand { display: flex; padding: 0 44px 0 4px; }
+  .settings-brand-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 0.72rem; }
+  .settings-brand h2 { font-size: 1rem; }
+  .settings-brand p { display: none; }
+  .settings-nav {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .settings-nav::-webkit-scrollbar { display: none; }
+  .side-link {
+    flex: none;
+    white-space: nowrap;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    border-radius: 999px;
+  }
   .side-link svg { display: none; }
-  .settings-content { padding: 22px 18px 26px; }
-  .settings-h3 { font-size: 1.25rem; }
-  .settings-close { top: 12px; right: 12px; }
-  .settings-head { padding-right: 40px; }
+  .side-link.active {
+    background: rgba(34, 211, 238, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.4);
+  }
+  .settings-close { top: 14px; right: 14px; width: 34px; height: 34px; }
+  .settings-content {
+    flex: 0 1 auto;
+    padding: 18px 16px 22px;
+    overflow-y: auto;
+  }
+  .settings-head { padding-right: 0; margin-bottom: 16px; }
+  .settings-h3 { font-size: 1.2rem; }
+  .settings-sub { font-size: 0.8rem; }
+  .setting-row { padding: 14px; gap: 14px; border-radius: 12px; }
+  .setting-name { font-size: 0.9rem; }
+  .setting-desc { font-size: 0.78rem; }
+  .settings-action-btn { padding: 8px 14px; font-size: 0.8rem; }
 }
 
 @media (max-width: 720px) {
