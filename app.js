@@ -5167,11 +5167,12 @@ function wireAuth() {
   $("#switch-to-signin").addEventListener("click", () => switchAuthTab("signin"));
 }
 
-// "Continue with Google": goes to Google's sign-in page in this tab and comes
-// back to the site. A redirect is used instead of a popup because the popup
-// path could open a popup window AND a full tab at the same time; redirect
-// opens exactly one. initAuth()'s getRedirectResult / onAuthStateChanged
-// finish the sign-in when Google sends the user back.
+// "Continue with Google": opens Google's account picker in a small popup
+// window. Popup only -- no redirect fallback. The redirect path lost the
+// login on browsers that block third-party storage (Chrome's default), so
+// people came back to the sign-in screen; and auto-switching to redirect
+// could leave a popup window AND a full tab open at once. The popup talks
+// straight back to this page, and onAuthStateChanged finishes the sign-in.
 async function handleGoogleSignIn() {
   authError("signin", "");
   try {
@@ -5181,8 +5182,14 @@ async function handleGoogleSignIn() {
     await auth.setPersistence(
       remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION
     );
-    await auth.signInWithRedirect(provider);
+    await auth.signInWithPopup(provider);
+    // onAuthStateChanged takes over once Google answers.
   } catch (err) {
+    if (err?.code === "auth/popup-closed-by-user" || err?.code === "auth/cancelled-popup-request") return;
+    if (err?.code === "auth/popup-blocked") {
+      authError("signin", "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.");
+      return;
+    }
     authError("signin", friendlyAuthError(err));
   }
 }
