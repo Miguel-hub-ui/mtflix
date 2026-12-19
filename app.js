@@ -5610,7 +5610,7 @@ function wireAvatarMenu() {
   $("#menu-signout").addEventListener("click", () => signOut());
   $("#menu-settings").addEventListener("click", () => {
     $("#avatar-menu").classList.add("hidden");
-    openSettings("playback");
+    openSettings("language");
   });
   $("#menu-manage").addEventListener("click", () => {
     $("#avatar-menu").classList.add("hidden");
@@ -5650,9 +5650,10 @@ function closeSettings() {
 
 function renderSettings(section) {
   const content = $("#settings-content");
-  if (section === "playback") renderPlaybackSettings(content);
-  else if (section === "appearance") renderAppearanceSettings(content);
-  else if (section === "language") renderLanguageSettings(content);
+  if (section === "language") renderLanguageSettings(content);
+  else if (section === "activity") renderActivitySettings(content);
+  else if (section === "notifications") renderNotificationSettings(content);
+  else if (section === "devices") renderDevicesSettings(content);
   else if (section === "data") renderDataSettings(content);
   else if (section === "privacy") renderPrivacySettings(content);
   else if (section === "about") renderAboutSettings(content);
@@ -5667,70 +5668,175 @@ function updateActiveProfile(patch) {
   return profile;
 }
 
-function renderPlaybackSettings(content) {
-  const profile = activeProfile();
-  const on = profile?.autoplay !== false;
+function renderActivitySettings(content) {
+  const store = getWatchStore();
+  const entries = Object.entries(store)
+    .filter(([, w]) => w && w.title)
+    .sort((a, b) => (b[1].at || b[1].ts || 0) - (a[1].at || a[1].ts || 0));
+  const rows = entries
+    .map(([id, w]) => {
+      const shown =
+        w.media_type === "tv" && w.episode ? displayEpisode(Number(id), w.season || 1, w.episode) : null;
+      const pct = w.d ? Math.min(100, Math.round((w.t / w.d) * 100)) : 0;
+      const sub = [
+        w.media_type === "tv" ? "TV Show" : "Movie",
+        shown ? `S${shown.season} E${shown.episode}` : "",
+        pct ? `${pct}% watched` : "Started",
+      ]
+        .filter(Boolean)
+        .join(" \u00b7 ");
+      return `
+      <div class="setting-row">
+        <div class="setting-text">
+          <div class="setting-name">${escapeHtml(w.title)}</div>
+          <div class="setting-desc">${escapeHtml(sub)}</div>
+        </div>
+        <button type="button" class="btn btn-ghost settings-action-btn" data-activity-remove="${escapeHtml(id)}">Remove</button>
+      </div>`;
+    })
+    .join("");
   content.innerHTML = `
     <div class="settings-head">
-      <h3 class="settings-h3">${t("sec_playback")}</h3>
-      <p class="settings-sub">Control how episodes play.</p>
+      <h3 class="settings-h3">Viewing Activity</h3>
+      <p class="settings-sub">Titles you started watching on this profile.</p>
     </div>
-    <div class="setting-row">
-      <div class="setting-text">
-        <div class="setting-name">${t("set_autoplay_label")}</div>
-        <div class="setting-desc">${t("set_autoplay_desc")}</div>
-      </div>
-      <label class="switch">
-        <input type="checkbox" id="autoplay-toggle" ${on ? "checked" : ""} />
-        <span class="slider"></span>
-      </label>
-    </div>`;
-  $("#autoplay-toggle").addEventListener("change", (e) => {
-    updateActiveProfile({ autoplay: e.target.checked });
-    showToast(`${t("set_autoplay_label")}: ${e.target.checked ? "ON" : "OFF"}`);
+    ${
+      entries.length
+        ? rows
+        : `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Nothing watched yet. Titles you start appear here.</p></div>`
+    }
+    ${
+      entries.length
+        ? `<button type="button" class="btn btn-ghost settings-action-btn" id="clear-activity-btn" style="margin-top:4px;">Clear all viewing activity</button>`
+        : ""
+    }`;
+  content.querySelectorAll("[data-activity-remove]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const s = getWatchStore();
+      delete s[b.dataset.activityRemove];
+      localStorage.setItem(pKey(LS_PROGRESS), JSON.stringify(s));
+      refreshContinueWatchingRow();
+      scheduleCloudSync();
+      showToast("Removed from viewing activity \u2713");
+      renderSettings("activity");
+    })
+  );
+  $("#clear-activity-btn")?.addEventListener("click", () => {
+    if (!confirm("Clear all viewing activity for this profile?")) return;
+    localStorage.removeItem(pKey(LS_PROGRESS));
+    refreshContinueWatchingRow();
+    scheduleCloudSync();
+    showToast("Viewing activity cleared \u2713");
+    renderSettings("activity");
   });
 }
 
-function renderAppearanceSettings(content) {
+function renderNotificationSettings(content) {
   const profile = activeProfile();
-  const rotate = profile?.heroRotate !== false;
-  const reduce = !!profile?.reduceMotion;
+  const items = [
+    {
+      key: "notifyNewEpisodes",
+      id: "notify-new",
+      name: "New episodes & seasons",
+      desc: "Get told when a show in My List has a new episode or season.",
+    },
+    {
+      key: "notifyContinue",
+      id: "notify-continue",
+      name: "Continue watching reminders",
+      desc: "Keep a reminder of the titles you left halfway.",
+    },
+    {
+      key: "notifyAccount",
+      id: "notify-account",
+      name: "Account & security alerts",
+      desc: "Messages about sign-ins and changes to your account.",
+    },
+  ];
   content.innerHTML = `
     <div class="settings-head">
-      <h3 class="settings-h3">Appearance</h3>
-      <p class="settings-sub">Make the app feel the way you like.</p>
+      <h3 class="settings-h3">Notifications</h3>
+      <p class="settings-sub">Choose what MTFlix tells you about.</p>
+    </div>
+    ${items
+      .map(
+        (it) => `
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">${it.name}</div>
+        <div class="setting-desc">${it.desc}</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="${it.id}" ${profile?.[it.key] !== false ? "checked" : ""} />
+        <span class="slider"></span>
+      </label>
+    </div>`
+      )
+      .join("")}`;
+  items.forEach((it) => {
+    $(`#${it.id}`).addEventListener("change", (e) => {
+      updateActiveProfile({ [it.key]: e.target.checked });
+      showToast(`${it.name}: ${e.target.checked ? "ON" : "OFF"}`);
+    });
+  });
+}
+
+async function renderDevicesSettings(content) {
+  const me = activeProfile();
+  content.innerHTML = `
+    <div class="settings-head">
+      <h3 class="settings-h3">Devices</h3>
+      <p class="settings-sub">Where this account is being used right now.</p>
     </div>
     <div class="setting-row">
       <div class="setting-text">
-        <div class="setting-name">Auto-rotate featured banner</div>
-        <div class="setting-desc">Cycle the big banner at the top of Home every few seconds.</div>
+        <div class="setting-name">This device</div>
+        <div class="setting-desc">${me?.name ? `Signed in as \u201c${escapeHtml(me.name)}\u201d` : "Signed in"}</div>
       </div>
-      <label class="switch">
-        <input type="checkbox" id="hero-rotate-toggle" ${rotate ? "checked" : ""} />
-        <span class="slider"></span>
-      </label>
+      <span class="settings-badge">Active</span>
     </div>
+    <div id="devices-list"><div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Checking other devices\u2026</p></div></div>`;
+  const list = $("#devices-list");
+  const uid = getAuthUserId();
+  if (!uid || uid === "guest") {
+    list.innerHTML = `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Guests are only on this device. Sign in to see your devices.</p></div>`;
+    return;
+  }
+  let locks = {};
+  try {
+    const snap = await db.collection("users").doc(uid).get();
+    locks = (snap.exists && snap.data().profileLocks) || {};
+  } catch {
+    list.innerHTML = `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">Couldn\u2019t load devices. Check your connection.</p></div>`;
+    return;
+  }
+  const profiles = getProfiles();
+  const rows = Object.entries(locks)
+    .filter(([, l]) => l && l.device && l.at)
+    .map(([pid, l]) => ({
+      name: profiles.find((p) => p.id === pid)?.name || "Profile",
+      mine: l.device === getDeviceId(),
+      activeNow: Date.now() - l.at < PROFILE_LOCK_TTL,
+      at: l.at,
+    }))
+    .filter((r) => r.activeNow || Date.now() - r.at < 7 * 24 * 60 * 60 * 1000)
+    .sort((a, b) => b.at - a.at);
+  if (!rows.length) {
+    list.innerHTML = `<div class="privacy-card"><p class="setting-desc" style="margin-bottom:0;">No other devices are using your profiles.</p></div>`;
+    return;
+  }
+  list.innerHTML = rows
+    .map(
+      (r) => `
     <div class="setting-row">
       <div class="setting-text">
-        <div class="setting-name">Reduce motion</div>
-        <div class="setting-desc">Turn off animations and smooth scrolling.</div>
+        <div class="setting-name">${r.mine ? "This device" : "Another device"} \u00b7 ${escapeHtml(r.name)}</div>
+        <div class="setting-desc">${r.activeNow ? "In use now" : `Last active ${escapeHtml(formatLastSeen(r.at))}`}</div>
       </div>
-      <label class="switch">
-        <input type="checkbox" id="reduce-motion-toggle" ${reduce ? "checked" : ""} />
-        <span class="slider"></span>
-      </label>
-    </div>`;
-  $("#hero-rotate-toggle").addEventListener("change", (e) => {
-    updateActiveProfile({ heroRotate: e.target.checked });
-    if (e.target.checked) startHeroRotation();
-    else stopHeroRotation();
-    showToast(`Auto-rotate featured banner: ${e.target.checked ? "ON" : "OFF"}`);
-  });
-  $("#reduce-motion-toggle").addEventListener("change", (e) => {
-    updateActiveProfile({ reduceMotion: e.target.checked });
-    document.body.classList.toggle("reduce-motion", e.target.checked);
-    showToast(`Reduce motion: ${e.target.checked ? "ON" : "OFF"}`);
-  });
+      <span class="settings-badge">${r.activeNow ? "Active" : "Idle"}</span>
+    </div>`
+    )
+    .join("");
 }
 
 function renderDataSettings(content) {
