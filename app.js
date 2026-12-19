@@ -6315,6 +6315,9 @@ function renderGate(openAddForm) {
   addTile.addEventListener("click", () => openProfileEditor(null));
   grid.appendChild(addTile);
 
+  // Always show the "Who's watching" picker here, never the PIN pad: when a
+  // profile is busy on another device the app returns to this screen.
+  $("#pin-screen")?.classList.add("hidden");
   $("#profile-gate").classList.remove("hidden");
   $("#gate-manage").textContent = gateEditing ? t("cancel") : t("gate_manage");
   $("#add-profile-panel").classList.add("hidden");
