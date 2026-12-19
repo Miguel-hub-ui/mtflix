@@ -5724,27 +5724,31 @@ function renderSettingsHome(content) {
       </div>
       <button type="button" class="btn settings-switch-btn" id="settings-switch-profile">Switch profile</button>
     </div>
+    <div class="settings-groups">
     ${groups
       .map(
         (g) => `
-      <div class="settings-group-label">${g.label}</div>
-      <div class="settings-group">
-        ${g.rows
-          .map(
-            (r) => `
-        <button type="button" class="settings-row" data-sec="${r.sec || ""}" data-action="${r.action || ""}">
-          <span class="settings-row-icon">${SETTINGS_ICONS[r.icon] || ""}</span>
-          <span class="settings-row-text">
-            <span class="settings-row-title">${r.title}</span>
-            <span class="settings-row-desc">${r.desc}</span>
-          </span>
-          <span class="settings-row-chevron">\u203a</span>
-        </button>`
-          )
-          .join("")}
-      </div>`
+      <section class="settings-group-block">
+        <div class="settings-group-label">${g.label}</div>
+        <div class="settings-group">
+          ${g.rows
+            .map(
+              (r) => `
+          <button type="button" class="settings-row" data-sec="${r.sec || ""}" data-action="${r.action || ""}">
+            <span class="settings-row-icon">${SETTINGS_ICONS[r.icon] || ""}</span>
+            <span class="settings-row-text">
+              <span class="settings-row-title">${r.title}</span>
+              <span class="settings-row-desc">${r.desc}</span>
+            </span>
+            <span class="settings-row-chevron">\u203a</span>
+          </button>`
+            )
+            .join("")}
+        </div>
+      </section>`
       )
-      .join("")}`;
+      .join("")}
+    </div>`;
   renderAvatarInto($("#settings-avatar"), profile);
   content.querySelectorAll(".settings-row").forEach((b) =>
     b.addEventListener("click", () => {
