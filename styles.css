@@ -2098,6 +2098,55 @@ body.watch-page {
   transition: background 0.2s, color 0.2s;
 }
 .auth-tabs button.active { background: var(--accent); color: #fff; }
+.auth-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0 0 14px;
+  color: #fff;
+}
+.btn-google {
+  width: 100%;
+  justify-content: center;
+  background: #fff;
+  color: #1f1f1f;
+}
+.btn-google:hover { background: #e9e9ee; }
+.btn-google svg { width: 20px; height: 20px; flex: none; }
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin: 16px 0 18px;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.auth-extra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.auth-switch-link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-switch-link strong { color: var(--accent); font-weight: 700; }
+.auth-switch-link:hover { color: #fff; }
 .auth-screen form {
   display: flex;
   flex-direction: column;

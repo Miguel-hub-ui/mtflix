@@ -5043,18 +5043,36 @@ function friendlyAuthError(err) {
     "auth/weak-password": "Password must be at least 6 characters.",
     "auth/too-many-requests": "Too many attempts. Please wait a bit and try again.",
     "auth/network-request-failed": "Network error. Check your connection and try again.",
+    "auth/operation-not-allowed": "Google sign-in is not turned on for this project yet.",
+    "auth/unauthorized-domain": "Google sign-in is not set up for this site address yet.",
+    "auth/account-exists-with-different-credential": "This email already has an account. Sign in with your email and password.",
   };
   return map[err.code] || "Something went wrong. Please try again.";
 }
 
 function initAuth() {
+  // Finish a Google sign-in that came back from a redirect (used where the
+  // browser blocks popups, like installed apps).
+  auth.getRedirectResult?.().catch((err) => {
+    if (err?.code && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      authError("signin", friendlyAuthError(err));
+    }
+  });
   auth.onAuthStateChanged(async (fbUser) => {
     if (fbUser) {
-      const verified = await isCodeVerified(fbUser.uid);
+      const isGoogleUser = (fbUser.providerData || []).some((p) => p.providerId === "google.com");
+      let verified = await isCodeVerified(fbUser.uid);
       if (verified === null) {
         // Offline: keep the login and wait for the connection to come back.
         showOfflineScreen();
         return;
+      }
+      if (isGoogleUser && !verified) {
+        // Google already confirmed this email address, so skip the emailed code.
+        try {
+          await markCodeVerified(fbUser.uid);
+        } catch {}
+        verified = true;
       }
       if (!verified) {
         showEmailVerifyGate(fbUser);
@@ -5083,8 +5101,6 @@ function initAuth() {
 }
 
 function wireAuth() {
-  $("#tab-signin").addEventListener("click", () => switchAuthTab("signin"));
-  $("#tab-signup").addEventListener("click", () => switchAuthTab("signup"));
   $("#form-signin").addEventListener("submit", (e) => {
     e.preventDefault();
     handleSignIn();
@@ -5095,6 +5111,36 @@ function wireAuth() {
   });
   $("#guest-btn").addEventListener("click", continueAsGuest);
   $("#forgot-pass-btn").addEventListener("click", handleForgotPassword);
+  $("#google-btn").addEventListener("click", handleGoogleSignIn);
+  $("#switch-to-signup").addEventListener("click", () => switchAuthTab("signup"));
+  $("#switch-to-signin").addEventListener("click", () => switchAuthTab("signin"));
+}
+
+// "Continue with Google": opens Google's account picker. Uses a popup on
+// desktop and falls back to a redirect where popups are blocked (phones,
+// installed app). onAuthStateChanged takes over once Google answers.
+async function handleGoogleSignIn() {
+  authError("signin", "");
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const remember = $("#signin-remember")?.checked !== false;
+    await auth.setPersistence(
+      remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION
+    );
+    try {
+      await auth.signInWithPopup(provider);
+    } catch (err) {
+      if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+        await auth.signInWithRedirect(provider);
+        return;
+      }
+      throw err;
+    }
+  } catch (err) {
+    if (err?.code === "auth/popup-closed-by-user" || err?.code === "auth/cancelled-popup-request") return;
+    authError("signin", friendlyAuthError(err));
+  }
 }
 
 async function handleForgotPassword() {
@@ -5113,10 +5159,16 @@ async function handleForgotPassword() {
 }
 
 function switchAuthTab(tab) {
-  $("#tab-signin").classList.toggle("active", tab === "signin");
-  $("#tab-signup").classList.toggle("active", tab === "signup");
-  $("#form-signin").classList.toggle("hidden", tab !== "signin");
-  $("#form-signup").classList.toggle("hidden", tab !== "signup");
+  const signup = tab === "signup";
+  $("#auth-google").classList.remove("hidden");
+  $("#auth-title").classList.remove("hidden");
+  $("#auth-extra").classList.remove("hidden");
+  $("#auth-title").textContent = signup ? "Create account" : "Login";
+  $("#form-signin").classList.toggle("hidden", signup);
+  $("#form-signup").classList.toggle("hidden", !signup);
+  $("#forgot-pass-btn").classList.toggle("hidden", signup);
+  $("#switch-to-signup").classList.toggle("hidden", signup);
+  $("#switch-to-signin").classList.toggle("hidden", !signup);
   $("#form-verify").classList.add("hidden");
   authError("signin", "");
   authError("signup", "");
@@ -5319,8 +5371,9 @@ async function showEmailVerifyGate(fbUser) {
   $("#auth-screen").classList.remove("hidden");
   $("#form-signin").classList.add("hidden");
   $("#form-signup").classList.add("hidden");
-  $("#tab-signin").classList.remove("active");
-  $("#tab-signup").classList.remove("active");
+  $("#auth-google").classList.add("hidden");
+  $("#auth-title").classList.add("hidden");
+  $("#auth-extra").classList.add("hidden");
   $("#form-verify").classList.remove("hidden");
   $("#verify-sub").textContent = "We sent a 6-digit code to " + maskEmail(fbUser.email || "") + ".";
   authErrorVerify("");
