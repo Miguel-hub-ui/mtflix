@@ -5902,6 +5902,7 @@ function renderNotificationSettings(content) {
 
 async function renderDevicesSettings(content) {
   const me = activeProfile();
+  const thisName = getDeviceName();
   content.innerHTML = `
     <div class="settings-head">
       <h3 class="settings-h3">Devices</h3>
@@ -5909,8 +5910,8 @@ async function renderDevicesSettings(content) {
     </div>
     <div class="setting-row">
       <div class="setting-text">
-        <div class="setting-name">This device</div>
-        <div class="setting-desc">${me?.name ? `Signed in as \u201c${escapeHtml(me.name)}\u201d` : "Signed in"}</div>
+        <div class="setting-name">${escapeHtml(thisName)}</div>
+        <div class="setting-desc">This device${me?.name ? ` \u00b7 signed in as \u201c${escapeHtml(me.name)}\u201d` : ""}</div>
       </div>
       <span class="settings-badge">Active</span>
     </div>
@@ -5930,11 +5931,12 @@ async function renderDevicesSettings(content) {
     return;
   }
   const profiles = getProfiles();
+  const myDevice = getDeviceId();
   const rows = Object.entries(locks)
-    .filter(([, l]) => l && l.device && l.at)
+    .filter(([, l]) => l && l.device && l.at && l.device !== myDevice)
     .map(([pid, l]) => ({
-      name: profiles.find((p) => p.id === pid)?.name || "Profile",
-      mine: l.device === getDeviceId(),
+      profile: profiles.find((p) => p.id === pid)?.name || "Profile",
+      device: l.name || "Unknown device",
       activeNow: Date.now() - l.at < PROFILE_LOCK_TTL,
       at: l.at,
     }))
@@ -5949,14 +5951,15 @@ async function renderDevicesSettings(content) {
       (r) => `
     <div class="setting-row">
       <div class="setting-text">
-        <div class="setting-name">${r.mine ? "This device" : "Another device"} \u00b7 ${escapeHtml(r.name)}</div>
-        <div class="setting-desc">${r.activeNow ? "In use now" : `Last active ${escapeHtml(formatLastSeen(r.at))}`}</div>
+        <div class="setting-name">${escapeHtml(r.device)}</div>
+        <div class="setting-desc">Profile \u201c${escapeHtml(r.profile)}\u201d \u00b7 ${r.activeNow ? "in use now" : `last active ${escapeHtml(formatLastSeen(r.at))}`}</div>
       </div>
       <span class="settings-badge">${r.activeNow ? "Active" : "Idle"}</span>
     </div>`
     )
     .join("");
 }
+
 
 function renderDataSettings(content) {
   const watchCount = Object.keys(getWatchStore()).length;
@@ -6530,6 +6533,28 @@ function getDeviceId() {
   return id;
 }
 
+// A friendly name for this device, built from the browser and system, for
+// example "Chrome on Windows" or "Safari on iPhone".
+function getDeviceName() {
+  const ua = navigator.userAgent || "";
+  let browser = "Browser";
+  if (/Edg\//.test(ua)) browser = "Edge";
+  else if (/OPR\/|Opera/.test(ua)) browser = "Opera";
+  else if (/SamsungBrowser/.test(ua)) browser = "Samsung Internet";
+  else if (/Firefox\//.test(ua)) browser = "Firefox";
+  else if (/Chrome\//.test(ua)) browser = "Chrome";
+  else if (/Safari\//.test(ua)) browser = "Safari";
+  let os = "device";
+  if (/iPhone/.test(ua)) os = "iPhone";
+  else if (/iPad/.test(ua)) os = "iPad";
+  else if (/Android/.test(ua)) os = "Android";
+  else if (/Windows/.test(ua)) os = "Windows";
+  else if (/Mac OS X|Macintosh/.test(ua)) os = "Mac";
+  else if (/CrOS/.test(ua)) os = "Chromebook";
+  else if (/Linux/.test(ua)) os = "Linux";
+  return `${browser} on ${os}`;
+}
+
 function profileLockRef() {
   const uid = getAuthUserId();
   if (!uid || uid === "guest") return null;
@@ -6549,7 +6574,11 @@ async function claimProfileLock(profileId) {
       const snap = await tx.get(ref);
       const locks = (snap.exists && snap.data().profileLocks) || {};
       if (lockIsOtherDevice(locks[profileId], device)) return false;
-      tx.set(ref, { profileLocks: { [profileId]: { device, at: Date.now() } } }, { merge: true });
+      tx.set(
+        ref,
+        { profileLocks: { [profileId]: { device, at: Date.now(), name: getDeviceName() } } },
+        { merge: true }
+      );
       return true;
     });
   } catch {
@@ -6583,7 +6612,11 @@ function startProfileLockHeartbeat(profileId) {
         const snap = await tx.get(ref);
         const locks = (snap.exists && snap.data().profileLocks) || {};
         if (lockIsOtherDevice(locks[profileId], device)) return false;
-        tx.set(ref, { profileLocks: { [profileId]: { device, at: Date.now() } } }, { merge: true });
+        tx.set(
+          ref,
+          { profileLocks: { [profileId]: { device, at: Date.now(), name: getDeviceName() } } },
+          { merge: true }
+        );
         return true;
       });
       if (!ok) kickFromProfile();
